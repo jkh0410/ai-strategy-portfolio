@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euro Planner v45.9 · 풀기능 공개 데모</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --surface-raised: #fafaf8;
+      --border: #e8e8e2;
+      --border-light: #f0f0eb;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b65;
+      --text-muted: #9b9b94;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.05);
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --r-xl: 18px;
+      --accent: #2563eb;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.58;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    input, textarea, select { font-family: inherit; }
+    ul { list-style: none; }
+
+    .demo-banner {
+      background: #1f2d3d;
+      color: #ffffff;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 60;
+    }
+    .demo-banner a { color: #cbd5e1; text-decoration: none; font-weight: 600; }
+    .demo-banner a:hover { color: #ffffff; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: rgba(255,255,253,.95);
+      backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 0 rgba(0,0,0,.04);
+    }
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 18px;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-center { display: flex; justify-content: center; }
+    .nav-right { display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 0; }
+    .nav-logo { font-size: 14.5px; font-weight: 800; letter-spacing: -.4px; white-space: nowrap; }
+    .nav-version {
+      font-size: 10px; font-weight: 700; color: var(--text-muted);
+      background: var(--surface-raised); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .sync-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; white-space: nowrap;
+    }
+    .tab-bar {
+      display: flex; background: var(--surface-raised); padding: 3px; border-radius: 12px;
+      gap: 2px; border: 1px solid var(--border); box-shadow: inset 0 1px 3px rgba(0,0,0,.05);
+    }
+    .tab-btn {
+      padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 9px;
+      transition: all .2s; color: var(--text-muted); white-space: nowrap;
+    }
+    .tab-btn:hover:not(.tab-active) { color: var(--text-secondary); }
+    .tab-btn.tab-active { background: var(--surface); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+    .user-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-raised); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 11px; cursor: pointer;
+      font-size: 11px; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
+    }
+    .user-badge:hover { background: var(--border-light); }
+    .user-badge-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .btn-reset-top {
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .btn-reset-top:hover { border-color: var(--accent); color: var(--accent); }
+
+    @media (max-width: 820px) {
+      .nav-inner { grid-template-columns: auto 1fr; }
+      .nav-center { display: none; }
+      .nav-version, .sync-status { display: none; }
+    }
+
+    .page-wrap { max-width: 1220px; margin: 0 auto; padding: 20px 18px 110px; }
+    .layout { display: flex; gap: 26px; align-items: flex-start; }
+    .sidebar { width: 232px; flex-shrink: 0; }
+    @media (max-width: 960px) { .sidebar { display: none; } }
+    .sidebar-sticky { position: sticky; top: 74px; }
+    .sidebar-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 12px; box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .sidebar-title { font-size: 11px; font-weight: 800; color: var(--text-muted); padding: 4px 8px 8px; text-transform: uppercase; letter-spacing: .05em; }
+    .sidebar-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); transition: all .15s;
+    }
+    .sidebar-item:hover { background: var(--surface-raised); color: var(--text-primary); }
+    .sidebar-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .sidebar-cnt { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+    .main { flex: 1; min-width: 0; }
+
+    /* PROGRESS CARD & SIMULATOR */
+    .progress-sticky { position: sticky; top: 62px; z-index: 40; margin-bottom: 16px; }
+    .progress-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 12px 16px; box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+    }
+    .progress-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
+    .progress-title { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+    .progress-date-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .sim-select {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; cursor: pointer; outline: none;
+    }
+    .trip-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 700;
+      background: #eff6ff; color: #2563eb;
+    }
+    .trip-badge.green { background: #f0fdf4; color: #16a34a; }
+    .mode-toggle-btn {
+      font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f0fdf4; color: #16a34a; cursor: pointer;
+    }
+    .mode-toggle-btn.buggy { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .progress-row { display: flex; align-items: center; gap: 12px; }
+    .progress-track { flex: 1; background: var(--border-light); border-radius: 999px; height: 7px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .35s ease; }
+    .progress-pct { font-size: 16px; font-weight: 800; min-width: 44px; text-align: right; }
+
+    .edit-bar {
+      display: none; position: sticky; top: 62px; z-index: 45;
+      background: #1a1a18; color: #fff; border-radius: var(--r-md);
+      padding: 10px 16px; margin-bottom: 12px; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: var(--shadow-lg);
+    }
+    .edit-bar.visible { display: flex; }
+    .edit-bar-label { font-size: 12.5px; font-weight: 700; }
+    .edit-bar-hint { font-size: 11px; color: rgba(255,255,255,.65); margin-left: 8px; }
+    .edit-bar-actions { display: flex; gap: 8px; }
+    .btn-edit-cancel { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.75); padding: 6px 12px; border-radius: var(--r-sm); }
+    .btn-edit-cancel:hover { background: rgba(255,255,255,.1); }
+    .btn-edit-delete { font-size: 11.5px; font-weight: 700; background: #ef4444; color: #fff; padding: 6px 14px; border-radius: var(--r-sm); }
+    .btn-edit-delete:disabled { opacity: .4; cursor: not-allowed; }
+
+    .search-panel {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow-md);
+    }
+    .search-panel.open { display: block; }
+    .search-input-row { display: flex; gap: 8px; align-items: center; }
+    .search-input {
+      flex: 1; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      font-size: 13px; background: var(--surface-raised); outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-history { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .hist-chip {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-raised); border: 1px solid var(--border); color: var(--text-secondary);
+    }
+    .hist-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .search-results { margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .search-hit {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; font-size: 12.5px;
+    }
+    .search-hit:hover { background: var(--surface-raised); }
+
+    .cat-section { scroll-margin-top: 150px; margin-bottom: 24px; }
+    .cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .cat-title { font-size: 15px; font-weight: 800; }
+    .cat-line { flex: 1; height: 1px; background: var(--border); }
+    .cat-count { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+    .task-item {
+      background: var(--surface); border: 1px solid var(--border); border-left-width: 4px;
+      border-radius: 10px; padding: 11px 13px; display: flex; gap: 10px; align-items: flex-start;
+      box-shadow: var(--shadow-sm); cursor: pointer; margin-bottom: 7px; transition: all .15s;
+    }
+    .task-item:hover { box-shadow: var(--shadow-md); }
+    .task-item.completed { opacity: .58; background: var(--surface-raised); }
+    .task-item.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+    .task-item.selected { outline: 2px solid #3b82f6; background: #eff6ff; }
+    .task-item.is-now { background: linear-gradient(135deg, #fefce8, #fff); border-left-width: 5px; box-shadow: 0 2px 12px rgba(234,179,8,.18); }
+    .task-item.memo-task { cursor: default; background: var(--surface-raised); border-left-style: dashed !important; }
+    .task-item.flash { animation: flashHi 1.2s ease; }
+    @keyframes flashHi { 0%,100%{box-shadow:var(--shadow-sm)} 50%{box-shadow:0 0 0 3px #3b82f6} }
+
+    .drop-target-zone {
+      border: 2px dashed #cbd5e1; border-radius: 8px; padding: 8px; text-align: center;
+      font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    .drop-target-zone.over { border-color: var(--accent); color: var(--accent); background: #eff6ff; }
+
+    .check-circle {
+      width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; border-radius: 50%;
+      border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+      background: var(--surface); transition: all .15s;
+    }
+    .task-item.completed .check-circle { border-color: transparent; background: #22c55e; }
+    .task-item.selected .check-circle { border-color: #3b82f6; background: #3b82f6; }
+    .check-circle svg { display: none; width: 12px; height: 12px; stroke: #fff; stroke-width: 2.5; fill: none; }
+    .task-item.completed .check-circle svg, .task-item.selected .check-circle svg { display: block; }
+    .drag-handle { display: none; cursor: grab; color: var(--text-muted); font-size: 15px; margin-top: 2px; }
+    .task-item.selected .drag-handle, body.edit-mode .drag-handle { display: block; }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-top-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .task-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .task-desc { font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+    .btn-edit-item { padding: 4px 7px; font-size: 14px; color: var(--text-muted); border-radius: 6px; flex-shrink: 0; }
+    .btn-edit-item:hover { background: var(--surface-raised); color: var(--text-primary); }
+
+    .task-time-badge {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800;
+      color: #fff; background: var(--text-secondary); border-radius: 6px; padding: 2px 7px; cursor: pointer;
+    }
+    .task-time-badge.now { background: #ef4444; }
+    .btn-add-time { font-size: 10px; font-weight: 700; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 5px; padding: 2px 7px; }
+    .res-sync-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .res-sync-done { background: #dcfce7; color: #15803d; }
+    .res-sync-partial { background: #fef3c7; color: #92400e; }
+    .res-sync-none { background: #fee2e2; color: #b91c1c; }
+
+    .task-tips {
+      margin-top: 6px; padding: 6px 9px; background: var(--surface-raised);
+      border: 1px solid var(--border-light); border-left: 4px solid var(--border);
+      border-radius: 4px 6px 6px 4px; font-size: 11px; color: var(--text-secondary);
+    }
+    .task-tips.has-warn { background: #fff7ed; border-color: #fed7aa; border-left-color: #f59e0b; color: #9a3412; }
+
+    .task-meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .btn-attach-label, .btn-partial, .btn-map {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700;
+      padding: 4px 10px; background: var(--surface-raised); border: 1px solid var(--border);
+      border-radius: 999px; cursor: pointer; color: var(--text-secondary);
+    }
+    .btn-attach-label:hover, .btn-partial:hover, .btn-map:hover { background: var(--border-light); }
+    .btn-partial.active { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .ticket-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      background: #fff; border: 1px solid #dbeafe; border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(59,130,246,.08);
+    }
+    .ticket-name { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-ticket-view { font-size: 10.5px; font-weight: 700; color: #3b82f6; }
+    .btn-ticket-del { font-size: 10.5px; font-weight: 700; color: #ef4444; }
+
+    .edit-form { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .edit-input {
+      width: 100%; background: var(--surface-raised); border: 1.5px solid var(--border);
+      border-radius: var(--r-sm); padding: 7px 10px; font-size: 12px; font-weight: 600; outline: none;
+    }
+    .edit-input:focus { border-color: var(--accent); }
+    .edit-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn-del-item { font-size: 11px; font-weight: 700; color: #ef4444; padding: 6px 10px; border-radius: var(--r-sm); }
+    .btn-del-item:hover { background: #fef2f2; }
+    .btn-cancel-edit { padding: 6px 14px; font-size: 11px; font-weight: 700; border-radius: var(--r-sm); background: var(--surface-raised); border: 1px solid var(--border); color: var(--text-secondary); }
+    .btn-save-edit { padding: 6px 14px; font-size: 11px; font-weight: 700; border-radius: var(--r-sm); background: #1a1a18; color: #fff; }
+    .btn-add-task {
+      width: 100%; margin-top: 4px; padding: 9px; border: 1.5px dashed var(--border);
+      border-radius: var(--r-md); font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+    }
+    .btn-add-task:hover { background: var(--surface); border-color: #94a3b8; color: var(--text-secondary); }
+
+    .city-wrap { margin-bottom: 14px; }
+    .city-card {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 13px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-left-width: 5px; border-radius: var(--r-lg); box-shadow: var(--shadow-sm); margin-bottom: 6px;
+    }
+    .city-card-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .city-card-title { font-size: 14.5px; font-weight: 800; }
+    .city-count-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; }
+    .accordion-body { display: none; padding-left: 4px; }
+    .accordion-body.open { display: block; }
+
+    .city-memo-block { margin: 0 0 8px 0; border-radius: var(--r-md); border: 1px solid var(--border); overflow: hidden; background: var(--surface); }
+    .city-memo-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; background: var(--surface-raised); cursor: pointer; }
+    .city-memo-title { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .btn-memo-edit { font-size: 10.5px; padding: 3px 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text-secondary); font-weight: 700; }
+    .city-memo-body { display: none; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); white-space: pre-wrap; }
+    .city-memo-body.open { display: block; }
+
+    .day-group { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; margin-bottom: 8px; background: var(--surface); }
+    .day-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface-raised); width: 100%; text-align: left; gap: 8px; }
+    .day-label { font-size: 12px; font-weight: 800; color: var(--text-primary); }
+    .day-today-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .day-bug-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .day-count { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--border-light); color: var(--text-secondary); }
+    .day-count.done { background: #dcfce7; color: #16a34a; }
+    .day-body { display: none; padding: 10px 12px; }
+    .day-body.open { display: block; }
+    .timeline-today-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 14px; background: linear-gradient(135deg, #fef9c3, #fef3c7); border: 1px solid #fde68a;
+      border-radius: var(--r-md); margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #92400e;
+    }
+    .timeline-today-banner.buggy { background: linear-gradient(135deg, #fee2e2, #fef2f2); border-color: #fecaca; color: #991b1b; }
+
+    .fab-stack { position: fixed; bottom: 24px; right: 20px; z-index: 70; display: flex; flex-direction: column; gap: 10px; }
+    .fab-btn {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--surface);
+      border: 1.5px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      display: flex; align-items: center; justify-content: center; font-size: 17px; position: relative;
+    }
+    .fab-btn.active { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+    .fab-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface);
+    }
+
+    .trash-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; }
+    .trash-overlay.open { display: block; }
+    .trash-drawer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 81; background: var(--surface);
+      border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,.14);
+      transform: translateY(100%); transition: transform .28s ease; max-height: 70vh; display: flex; flex-direction: column;
+    }
+    .trash-drawer.open { transform: translateY(0); }
+    .trash-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    .trash-body { padding: 14px 20px 24px; overflow-y: auto; }
+    .trash-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: var(--surface-raised); border: 1px dashed var(--border);
+      border-radius: var(--r-md); margin-bottom: 8px;
+    }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55);
+      z-index: 95; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border-radius: var(--r-xl); max-width: 540px; width: 100%;
+      padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .coord-box { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-family: monospace; font-size: 11.5px; margin: 0 0 10px; }
+    .map-canvas { width: 100%; height: 300px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; background: #e5e7eb; }
+    .btn-city-map { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border); color: var(--text-secondary); }
+    .btn-city-map:hover { border-color: var(--accent); color: var(--accent); }
+    .num-pin {
+      width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    }
+
+    .bottom-tab-bar { display: none; }
+    @media (max-width: 820px) {
+      .bottom-tab-bar {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+        background: rgba(255,255,253,.97); border-top: 1px solid var(--border);
+        padding: 6px 8px; justify-content: space-around;
+      }
+      .btab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--text-muted); padding: 4px 10px; }
+      .btab.btab-active { color: var(--accent); }
+      .fab-stack { bottom: 68px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <span>EURO PLANNER v45.9 · 실제 운영 서비스(Firebase·Apps Script 연동)의 보안 분리 공개 샌드박스 (로컬 저장 · 키/실명/PIN 제외)</span>
+    <a href="../">← 포트폴리오 허브로 돌아가기</a>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <span class="nav-logo">Euro Planner</span>
+        <span class="nav-version">v45.9</span>
+        <span class="sync-status">● Local Sync</span>
+      </div>
+      <div class="nav-center">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn tab-active" data-tab="reservations">예약 관리</button>
+          <button class="tab-btn" data-tab="packing">짐 싸기</button>
+          <button class="tab-btn" data-tab="itinerary">일정표</button>
+          <button class="tab-btn" data-tab="passes">패스 · 메모</button>
+        </div>
+      </div>
+      <div class="nav-right">
+        <button class="user-badge" id="role-btn" onclick="toggleWriteRole()" title="권한 모드 전환">
+          <span class="user-badge-dot" id="role-dot" style="background:#22c55e"></span>
+          <span id="role-label">편집 가능 (데모)</span>
+        </button>
+        <button class="btn-reset-top" onclick="resetDemo()">예시 초기화</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <div class="sidebar-box">
+            <div class="sidebar-title">섹션 바로가기</div>
+            <div id="sidebar-nav"></div>
+          </div>
+          <div class="sidebar-box" style="font-size:11.5px;color:var(--text-secondary);">
+            <div class="sidebar-title" style="padding-left:0;">v45.9까지 주요 검증 포인트</div>
+            <p style="margin-bottom:5px;">• <strong>v17:</strong> 과대 UI 롤백·슬림화</p>
+            <p style="margin-bottom:5px;">• <strong>v41/43:</strong> 체크(v41)·티켓(v43) 저장 제한</p>
+            <p style="margin-bottom:5px;">• <strong>v45.7:</strong> 다중 첨부 하위호환</p>
+            <p>• <strong>v45.9:</strong> 날짜·좌표·유동 일정</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="progress-sticky">
+          <div class="progress-card">
+            <div class="progress-accent"></div>
+            <div class="progress-header">
+              <div>
+                <div class="progress-title" id="prog-title">예약 관리 진행률</div>
+                <div class="progress-date-row">
+                  <select class="sim-select" id="sim-date" onchange="simDate=this.value;render();" title="시뮬레이션 날짜 선택">
+                    <option value="2026-07-01">📅 기준일 07-01 (런던 Day 1)</option>
+                    <option value="2026-07-02">📅 기준일 07-02 (런던 Day 2)</option>
+                    <option value="2026-07-03">📅 기준일 07-03 (파리 Day 1)</option>
+                    <option value="2026-07-04">📅 기준일 07-04 (파리 유동일)</option>
+                    <option value="2026-07-05">📅 기준일 07-05 (취리히 Day 1)</option>
+                  </select>
+                  <select class="sim-select" id="sim-time" onchange="simTime=this.value;render();" title="시뮬레이션 시각 (90분 강조)">
+                    <option value="09:30">🕒 09:30 (강조 구간)</option>
+                    <option value="10:59">🕒 10:59 (89분: 강조 유지)</option>
+                    <option value="11:00">🕒 11:00 (90분: 강조 종료)</option>
+                    <option value="15:00">🕒 15:00 (오후 일정)</option>
+                  </select>
+                  <span class="trip-badge" id="overall-badge">전체 0 / 0 완료</span>
+                  <button class="mode-toggle-btn" id="date-mode-btn" onclick="toggleDateMode()">v45.9 날짜(_date) 비교: 정상</button>
+                </div>
+              </div>
+              <div class="progress-pct" id="prog-pct">0%</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="edit-bar" id="edit-bar">
+          <div>
+            <span class="edit-bar-label" id="edit-count">0개 선택됨</span>
+            <span class="edit-bar-hint">항목을 드래그해 같은/다른 일차·카테고리로 이동할 수 있습니다.</span>
+          </div>
+          <div class="edit-bar-actions">
+            <button class="btn-edit-cancel" onclick="toggleEditMode(false)">완료</button>
+            <button class="btn-edit-delete" id="btn-bulk-del" disabled onclick="deleteSelected()">선택 휴지통 이동</button>
+          </div>
+        </div>
+
+        <div class="search-panel" id="search-panel">
+          <div class="search-input-row">
+            <input class="search-input" id="search-input" placeholder="전체 탭에서 검색 (예: 열차, 어댑터, 미술관, 패스)" oninput="runSearch(this.value)" onkeydown="if(event.key==='Enter') recordSearch(this.value)" />
+            <button class="btn-cancel-edit" onclick="toggleSearch(false)">닫기</button>
+          </div>
+          <div class="search-history" id="search-history"></div>
+          <div class="search-results" id="search-results"></div>
+        </div>
+
+        <div id="content-area"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="fab-stack">
+    <button class="fab-btn" id="fab-search" onclick="toggleSearch()" title="전체 검색 & 최근 검색">🔍</button>
+    <button class="fab-btn" id="fab-edit" onclick="toggleEditMode()" title="편집 / 크로스 드래그 이동">✎</button>
+    <button class="fab-btn" id="fab-trash" onclick="openTrash()" title="휴지통">
+      🗑
+      <span class="fab-badge" id="trash-badge" style="display:none">0</span>
+    </button>
+  </div>
+
+  <div class="bottom-tab-bar">
+    <button class="btab btab-active" data-tab="reservations"><span>🎫</span><span>예약</span></button>
+    <button class="btab" data-tab="packing"><span>🎒</span><span>짐싸기</span></button>
+    <button class="btab" data-tab="itinerary"><span>🗺️</span><span>일정</span></button>
+    <button class="btab" data-tab="passes"><span>💳</span><span>패스</span></button>
+  </div>
+
+  <div class="trash-overlay" id="trash-overlay" onclick="closeTrash()"></div>
+  <div class="trash-drawer" id="trash-drawer">
+    <div class="trash-header">
+      <div style="font-size:14.5px;font-weight:800;">🗑 휴지통 <span id="trash-hdr-cnt" style="color:#ef4444;font-size:12px;"></span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-del-item" onclick="emptyTrash()">비우기</button>
+        <button class="btn-cancel-edit" onclick="closeTrash()">닫기</button>
+      </div>
+    </div>
+    <div class="trash-body" id="trash-body"></div>
+  </div>
+
+  <div class="modal-bg" id="preview-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">미리보기</h3>
+        <button class="btn-cancel-edit" onclick="closeModal()">닫기</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'euro_planner_v45_9_full_demo_v2';
+    const HIST_KEY = 'euro_planner_search_hist_v1';
+
+    const INITIAL_STATE = {
+      canWrite: true,
+      activeTab: 'reservations',
+      partial: { res_train_1: true },
+      checks: { res_air_1: true, pack_doc_1: true, pass_1: true },
+      tickets: {
+        // v45.7 확인: 단일 객체 구버전 첨부 하위호환
+        res_air_1: { name: 'sample_flight_boarding.pdf', type: 'sample', label: 'SAMPLE AIR · LHR T5 (구버전 단일 객체 형식)' },
+        res_train_1: [
+          { name: 'sample_rail_ticket.pdf', type: 'sample', label: 'SAMPLE RAIL · Standard Premier (배열 형식 1)' },
+          { name: 'sample_seat_map.png', type: 'sample', label: 'Coach 8 · Seat 61-62 (배열 형식 2)' }
+        ]
+      },
+      cityMemos: {
+        london: '• 오이스터/컨택리스 카드 1일 상한 확인\n• 공항 → 시내 열차 막차 시간 체크 (예시 메모)',
+        paris: '• 나비고 이지 또는 모바일 티켓 사전 충전\n• 미술관 예약 시간 15분 전 도착 (예시 메모)',
+        zurich: '• 스위스 트래블 패스 QR 오프라인 저장\n• 산악열차 날씨 웹캠 아침 확인 (예시 메모)'
+      },
+      reservations: [
+        {
+          key: 'res_air', title: '✈️ 항공 · 숙소', color: '#2f86c8',
+          items: [
+            { id: 'res_air_1', title: '왕복 항공권 체크인 확인', desc: '출국 24시간 전 온라인 체크인 · 여권 사본 첨부', tips: '구버전 단일 객체 첨부 데이터(v45.7 하위호환) 예시 포함', itemType: '항공' },
+            { id: 'res_air_2', title: '런던 시내 숙소 체크인 안내', desc: '얼리 체크인 불가 시 무료 짐 보관 요청', tips: '⚠️ 바우처 PDF 오프라인 저장 필수', itemType: '숙소' }
+          ]
+        },
+        {
+          key: 'res_train', title: '🚆 기차 · 이동', color: '#0ea5e9',
+          items: [
+            { id: 'res_train_1', title: '국제 고속열차 (런던 → 파리)', desc: '체크/부분예매 토글 시 일정표 파리 북역 배지가 함께 갱신됩니다', tips: '예약·일정 연동 + 다중 티켓 첨부 + 🧩 부분예매 토글 예시', itemType: '기차' },
+            { id: 'res_train_2', title: '파리 → 취리히 TGV 구간 예약', desc: '좌석 지정 완료 여부 및 수하물 태그 부착', tips: '', itemType: '기차' }
+          ]
+        },
+        {
+          key: 'res_tour', title: '🎫 투어 · 입장권', color: '#7c3aed',
+          items: [
+            { id: 'res_tour_1', title: '루브르 박물관 타임슬롯 예약', desc: '체크 시 일정표 루브르 항목에 예약확정 배지 자동 표시', tips: '', itemType: '입장권' }
+          ]
+        }
+      ],
+      packing: [
+        {
+          key: 'pack_doc', title: '📄 필수 서류 · 결제', color: '#dc2626',
+          items: [
+            { id: 'pack_doc_1', title: '여권 + 사본 2부 + 여행자보험 증서', desc: '분실 대비 클라우드 및 별도 파우치 분리 보관', tips: '⚠️ 여권 유효기간 6개월 이상 확인', itemType: '서류' },
+            { id: 'pack_doc_2', title: '트래블 카드 2종 + 비상 현금', desc: 'ATM 인출 PIN 및 해외 원화결제 차단 설정', tips: '', itemType: '결제' }
+          ]
+        },
+        {
+          key: 'pack_tech', title: '🔌 전자기기 · 어댑터', color: '#d97706',
+          items: [
+            { id: 'pack_tech_1', title: '영국(G타입) · 유럽(C/F타입) 멀티 어댑터', desc: '접지 확인 및 다중 포트 충전기 동봉', tips: '', itemType: '전자기기' },
+            { id: 'pack_tech_2', title: '보조배터리 10,000mAh (기내 반입)', desc: '위탁 수하물 반입 금지 품목', tips: '⚠️ 용량 표기 라벨 확인', itemType: '전자기기' }
+          ]
+        },
+        {
+          key: 'pack_wear', title: '🎒 의류 · 생활용품', color: '#059669',
+          items: [
+            { id: 'pack_wear_1', title: '접이식 우산 · 방수 바람막이', desc: '일교차 및 소나기 대비', tips: '', itemType: '의류' }
+          ]
+        }
+      ],
+      itineraryCities: [
+        {
+          id: 'london', title: '🇬🇧 런던 (07-01 ~ 07-02 · 예시)', color: '#2563eb',
+          startDate: '2026-07-01', endDate: '2026-07-02',
+          days: [
+            {
+              dk: '1', label: '도시 1일차 (2026-07-01)', date: '2026-07-01',
+              items: [
+                { id: 'it_1', _time: '09:30', _date: '2026-07-01', title: '공항 도착 → 시내 숙소 이동', desc: '시작 90분(09:30~10:59) 동안 현재 일정 강조', tips: '시뮬레이터 시각을 10:59 ↔ 11:00으로 바꿔 보세요', transport: '🚆 기차', lat: 51.5313, lng: -0.1261, locName: 'Sample Station (DB 저장 좌표 우선)' },
+                { id: 'it_2', _time: '14:00', _date: '2026-07-01', title: '대영박물관 관람 (무료 예약 입장)', desc: '사전 예약 QR 제시 후 2시간 핵심 동선', tips: '', transport: '🚇 지하철', lat: 51.5194, lng: -0.1270, locName: 'British Museum Area (예시 좌표)' }
+              ]
+            },
+            {
+              dk: '2', label: '도시 2일차 (2026-07-02)', date: '2026-07-02',
+              items: [
+                { id: 'it_3', _time: '10:00', _date: '2026-07-02', title: '템즈강 산책 및 마켓 점심', desc: '웨스트민스터 ~ 타워브리지 도보 이동', tips: '', transport: '🚶 도보', lat: 51.5055, lng: -0.0754, locName: 'River Walk Sample (예시 좌표)' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'paris', title: '🇫🇷 파리 (07-03 ~ 07-04 · 예시)', color: '#7c3aed',
+          startDate: '2026-07-03', endDate: '2026-07-04',
+          days: [
+            {
+              dk: '1', label: '도시 1일차 (2026-07-03)', date: '2026-07-03',
+              items: [
+                { id: 'it_4', _time: '11:30', _date: '2026-07-03', linkedResId: 'res_train_1', title: '파리 북역 도착 (고속열차 연동)', desc: '예약 관리의 국제 고속열차 상태(부분예매/확정)를 실시간 참조', tips: '', transport: '🚆 기차', lat: 48.8809, lng: 2.3553, locName: 'Paris Nord Sample (예시 좌표)' },
+                { id: 'it_5', _time: '15:00', _date: '2026-07-03', linkedResId: 'res_tour_1', title: '루브르 박물관 입장 (예약 연동)', desc: '예약 관리에서 체크 시 배지가 미예매 → 예약확정으로 변경', tips: '⚠️ 수·금 야간 개장 확인', transport: '🚶 도보', lat: 48.8606, lng: 2.3376, locName: 'Louvre Sample (예시 좌표)' },
+                { id: 'it_5b', _time: '18:00', _date: '2026-07-03', title: '센강 유람선 선착장 (좌표 미등록 예시)', desc: '좌표가 없는 지점은 지도 표시 건수 안내(2/3 지점 표시) 시연용', tips: '', transport: '🚶 도보', locName: '미등록 좌표 예시' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'zurich', title: '🇨🇭 취리히 (07-05 · 예시)', color: '#0d9488',
+          startDate: '2026-07-05', endDate: '2026-07-05',
+          days: [
+            {
+              dk: '1', label: '도시 1일차 (2026-07-05)', date: '2026-07-05',
+              items: [
+                { id: 'it_6', _time: '13:00', _date: '2026-07-05', title: '취리히 중앙역 → 구시가지 산책', desc: '린덴호프 전망대 및 호숫가', tips: '', transport: '🚶 도보', lat: 47.3779, lng: 8.5402, locName: 'Zurich HB Sample (예시 좌표)' }
+              ]
+            }
+          ]
+        }
+      ],
+      passes: [
+        {
+          key: 'pass_act', title: '💳 교통 패스 활성화 체크', color: '#0d9488',
+          items: [
+            { id: 'pass_1', title: '유레일/스위스 패스 앱 사전 등록', desc: '출국 전 패스 번호 연동 및 여권 정보 확인', tips: '', itemType: '패스' },
+            { id: 'pass_2', title: '공항 → 시내 구간 개시 처리', desc: '탑승 직전 모바일 패스 Activate 버튼 확인', tips: '', itemType: '패스' }
+          ]
+        },
+        {
+          key: 'pass_memo', title: '📌 참고 메모 (체크 없음 · .memo-task)', color: '#64748b',
+          items: [
+            { id: 'memo_1', isMemo: true, title: '긴급 연락처 및 영사관 콜센터 메모', desc: '해외 분실 시 카드사 정지 번호 및 여행자보험 사고 접수 링크', tips: '체크박스 없는 참고 전용 카드 스타일' }
+          ]
+        }
+      ],
+      trash: []
+    };
+
+    let state = loadState();
+    let simDate = '2026-07-01';
+    let simTime = '09:30';
+    let buggyDateMode = false; // false = v45.9 _date check, true = old dk===1 bug reproduction
+    let editMode = false;
+    let selectedIds = new Set();
+    let openCities = { london: true, paris: true, zurich: true };
+    let openDays = { 'london::1': true, 'london::2': false, 'paris::1': true, 'zurich::1': true };
+    let openMemos = { london: false, paris: false, zurich: false };
+    let editingMemoCity = null;
+    let editingItemId = null;
+    let addingToKey = null;
+    let dragSrc = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(INITIAL_STATE);
+      } catch {
+        return structuredClone(INITIAL_STATE);
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function loadHist() {
+      try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
+    }
+    function saveHist(arr) {
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 10))); } catch {}
+    }
+    function resetDemo() {
+      state = structuredClone(INITIAL_STATE);
+      simDate = '2026-07-01';
+      simTime = '09:30';
+      buggyDateMode = false;
+      document.getElementById('sim-date').value = simDate;
+      document.getElementById('sim-time').value = simTime;
+      editMode = false;
+      selectedIds.clear();
+      editingItemId = null;
+      addingToKey = null;
+      saveState();
+      render();
+    }
+
+    function toggleDateMode() {
+      buggyDateMode = !buggyDateMode;
+      render();
+    }
+
+    function toggleWriteRole() {
+      state.canWrite = !state.canWrite;
+      if (!state.canWrite && editMode) toggleEditMode(false);
+      saveState();
+      render();
+    }
+    function renderRoleBadge() {
+      document.getElementById('role-dot').style.background = state.canWrite ? '#22c55e' : '#94a3b8';
+      document.getElementById('role-label').textContent = state.canWrite ? '편집 가능 (데모)' : '읽기 전용 (미리보기)';
+    }
+    function guardWrite() {
+      if (state.canWrite) return true;
+      alert('읽기 전용 모드입니다. 우측 상단 배지를 눌러 편집 가능 모드로 전환하세요.');
+      return false;
+    }
+
+    function _getTicketArr(taskId) {
+      const raw = state.tickets[taskId];
+      if (!raw) return [];
+      return Array.isArray(raw) ? raw : [raw];
+    }
+
+    function timeToMin(t) {
+      if (!t || !t.includes(':')) return -1;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+    function isNowActive(item) {
+      if (!item._time || item._date !== simDate) return false;
+      const tMin = timeToMin(item._time);
+      const sMin = timeToMin(simTime);
+      return sMin >= tMin && sMin < tMin + 90; // v45.9: [start, start + 90m)
+    }
+
+    function getAllCheckableItems(tabKey) {
+      if (tabKey === 'itinerary') {
+        return state.itineraryCities.flatMap(c => c.days.flatMap(d => d.items)).filter(i => !i.isMemo);
+      }
+      return (state[tabKey] || []).flatMap(sec => sec.items).filter(i => !i.isMemo);
+    }
+
+    function updateProgress() {
+      const tabs = ['reservations', 'packing', 'itinerary', 'passes'];
+      const tabNames = { reservations: '예약 관리', packing: '짐 싸기', itinerary: '일정표', passes: '패스 · 메모' };
+      const curItems = getAllCheckableItems(state.activeTab);
+      const curDone = curItems.filter(i => state.checks[i.id]).length;
+      const pct = curItems.length ? Math.round((curDone / curItems.length) * 100) : 0;
+      document.getElementById('prog-title').textContent = `${tabNames[state.activeTab]} 진행률 (${curDone}/${curItems.length})`;
+      document.getElementById('prog-pct').textContent = pct + '%';
+      document.getElementById('prog-fill').style.width = pct + '%';
+
+      const allItems = tabs.flatMap(t => getAllCheckableItems(t));
+      const allDone = allItems.filter(i => state.checks[i.id]).length;
+      document.getElementById('overall-badge').textContent = `전체 ${allDone} / ${allItems.length} 완료`;
+
+      const dmBtn = document.getElementById('date-mode-btn');
+      dmBtn.classList.toggle('buggy', buggyDateMode);
+      dmBtn.textContent = buggyDateMode ? '구버전 일차(dk) 오인 재현: 오류 ON' : 'v45.9 날짜(_date) 비교: 정상';
+
+      const tb = document.getElementById('trash-badge');
+      tb.textContent = state.trash.length;
+      tb.style.display = state.trash.length ? 'flex' : 'none';
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      editingItemId = null;
+      addingToKey = null;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      document.querySelectorAll('.btab').forEach(b => b.classList.toggle('btab-active', b.dataset.tab === tab));
+      saveState();
+      render();
+    }
+
+    function toggleCheck(id) {
+      if (!guardWrite()) return;
+      state.checks[id] = !state.checks[id];
+      saveState();
+      render();
+    }
+    function togglePartial(id) {
+      if (!guardWrite()) return;
+      state.partial[id] = !state.partial[id];
+      saveState();
+      render();
+    }
+
+    function handleUpload(input, taskId) {
+      if (!guardWrite()) return;
+      const files = Array.from(input.files);
+      if (!files.length) return;
+      const maxMB = 5;
+      const oversized = files.filter(f => f.size > maxMB * 1024 * 1024);
+      if (oversized.length) {
+        alert(`5MB 이하 파일만 첨부 가능합니다: ${oversized.map(f => f.name).join(', ')}`);
+        return;
+      }
+      files.forEach(f => {
+        const r = new FileReader();
+        r.onload = (e) => {
+          const arr = _getTicketArr(taskId);
+          arr.push({ name: f.name, data: e.target.result, type: f.type });
+          state.tickets[taskId] = arr;
+          saveState();
+          render();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+    function addSampleTicket(taskId) {
+      if (!guardWrite()) return;
+      const arr = _getTicketArr(taskId);
+      arr.push({ name: `sample_ticket_${arr.length + 1}.pdf`, type: 'sample', label: 'SAMPLE PASS · Demo Attachment' });
+      state.tickets[taskId] = arr;
+      saveState();
+      render();
+    }
+    function delTicket(taskId, idx) {
+      if (!guardWrite()) return;
+      const arr = _getTicketArr(taskId);
+      arr.splice(idx, 1);
+      state.tickets[taskId] = arr;
+      saveState();
+      render();
+    }
+    function viewTicket(taskId, idx) {
+      const arr = _getTicketArr(taskId);
+      const t = arr[idx];
+      if (!t) return;
+      destroyLeaflet();
+      document.getElementById('modal-title').textContent = `📄 ${t.name}`;
+      let html = '';
+      if (t.data && t.type && t.type.startsWith('image/')) {
+        html = `<img src="${t.data}" style="max-width:100%;border-radius:10px;border:1px solid var(--border);" />`;
+      } else if (t.data && t.type === 'application/pdf') {
+        html = `<iframe src="${t.data}" style="width:100%;height:380px;border:1px solid var(--border);border-radius:8px;"></iframe>`;
+      } else {
+        html = `
+          <div style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:22px;text-align:center;">
+            <div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:6px;">v45.7 SAMPLE TICKET PREVIEW</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${t.label || t.name}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">예시 데이터로 생성된 티켓 미리보기입니다. 로컬 파일 첨부 시 실제 이미지/PDF가 이 창에 표시됩니다.</div>
+          </div>`;
+      }
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('preview-modal').classList.add('open');
+    }
+
+    let leafletMap = null;
+    function destroyLeaflet() {
+      if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+    }
+    function renderRouteMap(title, subtitle, allCandidates, color) {
+      destroyLeaflet();
+      const mapped = allCandidates.filter(p => p.lat && p.lng);
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = `
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;">${subtitle}</p>
+        <div class="coord-box">v45.9 stored_db_coords 우선 조회 · 좌표 확인: <strong>${mapped.length} / ${allCandidates.length}개 지점 표시</strong></div>
+        <div id="leaflet-map" class="map-canvas"></div>
+        ${mapped.length === 1 ? `<a href="https://www.openstreetmap.org/?mlat=${mapped[0].lat}&mlon=${mapped[0].lng}#map=15/${mapped[0].lat}/${mapped[0].lng}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#1a1a18;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-size:12.5px;font-weight:700;">OpenStreetMap 새 창에서 보기 ↗</a>` : `<div style="font-size:12px;color:var(--text-secondary);">번호 마커를 클릭하면 시간과 장소를 볼 수 있습니다. 좌표 미등록 지점은 안내 건수에서 제외됩니다.</div>`}`;
+      document.getElementById('preview-modal').classList.add('open');
+      if (typeof L === 'undefined') {
+        document.getElementById('leaflet-map').innerHTML = '<div style="padding:24px;text-align:center;font-size:12.5px;color:#475569;">오프라인 상태입니다. 인터넷 연결 시 OpenStreetMap 지도가 표시됩니다.</div>';
+        return;
+      }
+      setTimeout(() => {
+        leafletMap = L.map('leaflet-map');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(leafletMap);
+        const latlngs = mapped.map(p => [p.lat, p.lng]);
+        mapped.forEach((p, idx) => {
+          const icon = L.divIcon({ className: '', html: `<div class="num-pin" style="background:${color || '#2563eb'}">${idx + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+          const m = L.marker([p.lat, p.lng], { icon }).addTo(leafletMap).bindPopup(`<b>${idx + 1}. ${p.title}</b><br>${p._time || ''} · ${p.locName || ''}`);
+          if (mapped.length === 1) m.openPopup();
+        });
+        if (mapped.length > 1) {
+          L.polyline(latlngs, { color: color || '#2563eb', weight: 3, dashArray: '6 6' }).addTo(leafletMap);
+          leafletMap.fitBounds(L.latLngBounds(latlngs), { padding: [34, 34] });
+        } else if (mapped.length === 1) {
+          leafletMap.setView(latlngs[0], 15);
+        }
+        leafletMap.invalidateSize();
+      }, 60);
+    }
+    function openMapModal(lat, lng, title, locName) {
+      renderRouteMap(`📍 ${title}`, locName, [{ title, locName, lat, lng }], '#2563eb');
+    }
+    function openDayMap(cid, dk, e) {
+      if (e) e.stopPropagation();
+      const city = state.itineraryCities.find(c => c.id === cid);
+      const day = city?.days.find(d => d.dk === dk);
+      if (!day) return;
+      renderRouteMap(`🗺️ ${city.title.split(' (')[0]} · ${day.label} 동선`, '번호 마커와 이동선으로 하루 동선을 표시합니다.', day.items, city.color);
+    }
+    function openCityMap(cid, e) {
+      if (e) e.stopPropagation();
+      const city = state.itineraryCities.find(c => c.id === cid);
+      if (!city) return;
+      const items = city.days.flatMap(d => d.items);
+      renderRouteMap(`🗺️ ${city.title.split(' (')[0]} 전체 동선 지도`, '저장 좌표 기반 도시 전체 동선 미리보기', items, city.color);
+    }
+    function closeModal() { destroyLeaflet(); document.getElementById('preview-modal').classList.remove('open'); }
+
+    function findItemLocation(id) {
+      for (const tab of ['reservations', 'packing', 'passes']) {
+        for (const sec of state[tab]) {
+          const idx = sec.items.findIndex(x => x.id === id);
+          if (idx !== -1) return { list: sec.items, idx, meta: sec.title, tab, key: sec.key };
+        }
+      }
+      for (const city of state.itineraryCities) {
+        for (const day of city.days) {
+          const idx = day.items.findIndex(x => x.id === id);
+          if (idx !== -1) return { list: day.items, idx, meta: `${city.title} · ${day.label}`, tab: 'itinerary', key: `${city.id}::${day.dk}`, dayDate: day.date };
+        }
+      }
+      return null;
+    }
+
+    function enterEdit(id) {
+      if (!guardWrite()) return;
+      editingItemId = id;
+      addingToKey = null;
+      render();
+    }
+    function saveEdit(id) {
+      const loc = findItemLocation(id);
+      if (!loc) return;
+      const item = loc.list[loc.idx];
+      const title = document.getElementById(`ed-title-${id}`).value.trim();
+      if (!title) return;
+      item.title = title;
+      item.desc = document.getElementById(`ed-desc-${id}`).value.trim();
+      item.tips = document.getElementById(`ed-tips-${id}`).value.trim();
+      const timeEl = document.getElementById(`ed-time-${id}`);
+      if (timeEl) item._time = timeEl.value.trim();
+      editingItemId = null;
+      saveState();
+      render();
+    }
+    function softDeleteItem(id) {
+      if (!guardWrite()) return;
+      const loc = findItemLocation(id);
+      if (!loc) return;
+      const [removed] = loc.list.splice(loc.idx, 1);
+      state.trash.unshift({ item: removed, tab: loc.tab, key: loc.key, meta: loc.meta, deletedAt: new Date().toLocaleTimeString('ko-KR') });
+      editingItemId = null;
+      selectedIds.delete(id);
+      saveState();
+      render();
+    }
+
+    function startAdd(key) {
+      if (!guardWrite()) return;
+      addingToKey = key;
+      editingItemId = null;
+      render();
+    }
+    function confirmAdd(tab, containerKey) {
+      const title = document.getElementById(`add-title-${containerKey}`).value.trim();
+      if (!title) return;
+      const desc = document.getElementById(`add-desc-${containerKey}`).value.trim();
+      const tips = document.getElementById(`add-tips-${containerKey}`).value.trim();
+      const newItem = { id: 'item_' + Date.now(), title, desc, tips };
+      if (tab === 'reservations') newItem.itemType = '기타';
+      if (tab === 'itinerary') {
+        const [cid, dk] = containerKey.split('::');
+        const city = state.itineraryCities.find(c => c.id === cid);
+        const day = city?.days.find(d => d.dk === dk);
+        if (day) {
+          newItem._date = day.date;
+          newItem._time = document.getElementById(`add-time-${containerKey}`)?.value.trim() || '';
+          newItem.transport = '🚶 도보';
+          day.items.push(newItem);
+        }
+      } else {
+        const sec = state[tab].find(s => s.key === containerKey);
+        if (sec) sec.items.push(newItem);
+      }
+      addingToKey = null;
+      saveState();
+      render();
+    }
+
+    function toggleEditMode(force) {
+      if (!guardWrite() && force !== false) return;
+      editMode = typeof force === 'boolean' ? force : !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      selectedIds.clear();
+      document.getElementById('fab-edit').classList.toggle('active', editMode);
+      document.getElementById('edit-bar').classList.toggle('visible', editMode);
+      updateEditBar();
+      render();
+    }
+    function toggleSelect(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      updateEditBar();
+      render();
+    }
+    function updateEditBar() {
+      document.getElementById('edit-count').textContent = `${selectedIds.size}개 선택됨`;
+      document.getElementById('btn-bulk-del').disabled = selectedIds.size === 0;
+    }
+    function deleteSelected() {
+      if (!guardWrite() || !selectedIds.size) return;
+      Array.from(selectedIds).forEach(id => softDeleteItem(id));
+      toggleEditMode(false);
+    }
+
+    // Cross-day & Cross-category Drop
+    function findTargetList(targetKey) {
+      for (const tab of ['reservations', 'packing', 'passes']) {
+        const sec = state[tab].find(s => s.key === targetKey);
+        if (sec) return { list: sec.items, tab };
+      }
+      if (targetKey.includes('::')) {
+        const [cid, dk] = targetKey.split('::');
+        const city = state.itineraryCities.find(c => c.id === cid);
+        const day = city?.days.find(d => d.dk === dk);
+        if (day) return { list: day.items, tab: 'itinerary', dayDate: day.date };
+      }
+      return null;
+    }
+    function handleDrop(targetId, targetKey) {
+      if (!editMode || !dragSrc || dragSrc.id === targetId) return;
+      const locA = findItemLocation(dragSrc.id);
+      const tgt = findTargetList(targetKey);
+      if (!locA || !tgt) return;
+      const [moved] = locA.list.splice(locA.idx, 1);
+      if (tgt.dayDate) moved._date = tgt.dayDate;
+      if (targetId) {
+        const newIdx = tgt.list.findIndex(x => x.id === targetId);
+        tgt.list.splice(newIdx === -1 ? tgt.list.length : newIdx, 0, moved);
+      } else {
+        tgt.list.push(moved);
+      }
+      dragSrc = null;
+      saveState();
+      render();
+    }
+
+    function openTrash() { renderTrash(); document.getElementById('trash-overlay').classList.add('open'); document.getElementById('trash-drawer').classList.add('open'); }
+    function closeTrash() { document.getElementById('trash-overlay').classList.remove('open'); document.getElementById('trash-drawer').classList.remove('open'); }
+    function restoreTrash(idx) {
+      if (!guardWrite()) return;
+      const entry = state.trash.splice(idx, 1)[0];
+      if (!entry) return;
+      const tgt = entry.key ? findTargetList(entry.key) : null;
+      if (tgt) tgt.list.push(entry.item);
+      else if (entry.tab === 'itinerary') state.itineraryCities[0].days[0].items.push(entry.item);
+      else state[entry.tab][0].items.push(entry.item);
+      saveState();
+      renderTrash();
+      render();
+    }
+    function permDeleteTrash(idx) { if (!guardWrite()) return; state.trash.splice(idx, 1); saveState(); renderTrash(); updateProgress(); }
+    function emptyTrash() { if (!guardWrite()) return; state.trash = []; saveState(); renderTrash(); updateProgress(); }
+    function renderTrash() {
+      document.getElementById('trash-hdr-cnt').textContent = `(${state.trash.length}개)`;
+      const body = document.getElementById('trash-body');
+      if (!state.trash.length) { body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:13px;">휴지통이 비어 있습니다.</div>`; return; }
+      body.innerHTML = state.trash.map((t, i) => `
+        <div class="trash-item">
+          <div>
+            <div style="font-size:13px;font-weight:700;text-decoration:line-through;color:var(--text-secondary);">${t.item.title}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${t.meta} · 삭제 ${t.deletedAt}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm" style="background:#f0fdf4;border:1px solid #bbf7d0;color:#16a34a;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;" onclick="restoreTrash(${i})">복원</button>
+            <button class="btn-del-item" onclick="permDeleteTrash(${i})">영구삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSearch(force) {
+      const p = document.getElementById('search-panel');
+      const open = typeof force === 'boolean' ? force : !p.classList.contains('open');
+      p.classList.toggle('open', open);
+      document.getElementById('fab-search').classList.toggle('active', open);
+      if (open) {
+        renderSearchHistory();
+        document.getElementById('search-input').focus();
+        runSearch(document.getElementById('search-input').value);
+      }
+    }
+    function recordSearch(q) {
+      const kw = q.trim();
+      if (!kw) return;
+      const arr = [kw, ...loadHist().filter(x => x !== kw)];
+      saveHist(arr);
+      renderSearchHistory();
+    }
+    function renderSearchHistory() {
+      const hist = loadHist();
+      const box = document.getElementById('search-history');
+      if (!hist.length) { box.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">최근 검색어 없음 (Enter로 저장, 최대 10개)</span>`; return; }
+      box.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">최근:</span>` +
+        hist.map(h => `<button class="hist-chip" onclick="document.getElementById('search-input').value='${h.replace(/'/g,"\\'")}';runSearch('${h.replace(/'/g,"\\'")}')">${h}</button>`).join('') +
+        `<button class="hist-chip" style="color:#ef4444;" onclick="saveHist([]);renderSearchHistory()">지우기</button>`;
+    }
+    function runSearch(q) {
+      const kw = q.trim().toLowerCase();
+      const box = document.getElementById('search-results');
+      if (!kw) { box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:6px;">검색어를 입력하면 4개 탭 전체에서 찾습니다.</div>`; return; }
+      const hits = [];
+      ['reservations', 'packing', 'passes'].forEach(tab => {
+        state[tab].forEach(sec => sec.items.forEach(item => {
+          if ((item.title + ' ' + (item.desc || '')).toLowerCase().includes(kw)) {
+            hits.push({ tab, id: item.id, title: item.title, meta: sec.title });
+          }
+        }));
+      });
+      state.itineraryCities.forEach(c => c.days.forEach(d => d.items.forEach(item => {
+        if ((item.title + ' ' + (item.desc || '')).toLowerCase().includes(kw)) {
+          hits.push({ tab: 'itinerary', id: item.id, title: item.title, meta: `${c.title} · ${d.label}` });
+        }
+      })));
+      if (!hits.length) { box.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:6px;">일치하는 항목이 없습니다.</div>`; return; }
+      box.innerHTML = hits.map(h => `
+        <div class="search-hit" onclick="recordSearch('${q.replace(/'/g,"\\'")}');jumpToItem('${h.tab}','${h.id}')">
+          <span><strong>${h.title}</strong> <span style="color:var(--text-muted);font-size:11px;">(${h.meta})</span></span>
+          <span style="color:var(--accent);font-weight:700;font-size:11px;">이동 →</span>
+        </div>
+      `).join('');
+    }
+    function jumpToItem(tab, id) {
+      switchTab(tab);
+      setTimeout(() => {
+        const el = document.getElementById(`item-${id}`);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); }
+      }, 60);
+    }
+
+    function toggleCity(cid) { openCities[cid] = !openCities[cid]; render(); }
+    function toggleDay(dayKey) { openDays[dayKey] = !openDays[dayKey]; render(); }
+    function toggleMemo(cid) { openMemos[cid] = !openMemos[cid]; render(); }
+    function startMemoEdit(cid, e) { e.stopPropagation(); if (!guardWrite()) return; openMemos[cid] = true; editingMemoCity = cid; render(); }
+    function saveMemo(cid) { state.cityMemos[cid] = document.getElementById(`memo-ta-${cid}`).value; editingMemoCity = null; saveState(); render(); }
+
+    function getLinkedResBadge(resId) {
+      if (!resId) return '';
+      if (state.partial[resId]) return `<span class="res-sync-badge res-sync-partial">🧩 부분예매 (연동)</span>`;
+      if (state.checks[resId]) return `<span class="res-sync-badge res-sync-done">✅ 예약확정 (연동)</span>`;
+      return `<span class="res-sync-badge res-sync-none">⏳ 미예매 (연동)</span>`;
+    }
+
+    function renderTaskCard(item, color, containerKey, tab) {
+      const done = !!state.checks[item.id];
+      const sel = selectedIds.has(item.id);
+      const isMemo = !!item.isMemo;
+      const isTodayNow = isNowActive(item);
+
+      if (editingItemId === item.id) {
+        return `
+          <div class="task-item" id="item-${item.id}" style="border-left-color:${color};cursor:default;">
+            <div class="edit-form">
+              <input class="edit-input" id="ed-title-${item.id}" value="${item.title.replace(/"/g,'&quot;')}" placeholder="제목" />
+              <input class="edit-input" id="ed-desc-${item.id}" value="${(item.desc||'').replace(/"/g,'&quot;')}" placeholder="설명" />
+              <input class="edit-input" id="ed-tips-${item.id}" value="${(item.tips||'').replace(/"/g,'&quot;')}" placeholder="메모 / ⚠️ 주의사항" />
+              ${tab === 'itinerary' ? `<input class="edit-input" id="ed-time-${item.id}" value="${item._time||''}" placeholder="시간 (예: 14:30)" />` : ''}
+              <div class="edit-actions">
+                <button class="btn-del-item" onclick="softDeleteItem('${item.id}')">🗑 휴지통 이동</button>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-cancel-edit" onclick="editingItemId=null;render()">취소</button>
+                  <button class="btn-save-edit" onclick="saveEdit('${item.id}')">저장</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const tickets = _getTicketArr(item.id);
+      const ticketHtml = tickets.map((t, i) => `
+        <span class="ticket-badge" onclick="event.stopPropagation()">
+          <span class="ticket-name">📄 ${t.name}</span>
+          <button class="btn-ticket-view" onclick="viewTicket('${item.id}',${i})">보기</button>
+          <button class="btn-ticket-del" onclick="delTicket('${item.id}',${i})">✕</button>
+        </span>
+      `).join('');
+
+      const timeHtml = tab === 'itinerary'
+        ? (item._time
+            ? `<span class="task-time-badge ${isTodayNow ? 'now' : ''}" onclick="event.stopPropagation();enterEdit('${item.id}')">${isTodayNow ? '🔴 지금 ' : ''}${item._time}</span>`
+            : `<button class="btn-add-time" onclick="event.stopPropagation();enterEdit('${item.id}')">+ 시간</button>`)
+        : '';
+
+      const typeBadge = item.itemType
+        ? `<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#f1f5f9;color:#475569;">${item.itemType}</span>`
+        : (item.transport ? `<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#f1f5f9;color:#475569;">${item.transport}</span>` : '');
+
+      const linkedBadge = item.linkedResId ? getLinkedResBadge(item.linkedResId) : '';
+      const warn = (item.tips || '').includes('⚠️');
+      const tipsHtml = item.tips ? `<div class="task-tips ${warn ? 'has-warn' : ''}">${item.tips}</div>` : '';
+
+      const partialBtn = (tab === 'reservations' && item.itemType === '기차')
+        ? `<button class="btn-partial ${state.partial[item.id] ? 'active' : ''}" onclick="event.stopPropagation();togglePartial('${item.id}')">🧩 부분예매</button>`
+        : '';
+      const mapBtn = item.lat
+        ? `<button class="btn-map" onclick="event.stopPropagation();openMapModal(${item.lat},${item.lng},'${item.title.replace(/'/g,"\\'")}','${item.locName.replace(/'/g,"\\'")}')">📍 지도</button>`
+        : '';
+
+      const metaHtml = isMemo ? '' : `
+        <div class="task-meta-row" onclick="event.stopPropagation()">
+          <label class="btn-attach-label" for="up-${item.id}">📎 파일 첨부</label>
+          <input type="file" id="up-${item.id}" style="display:none" multiple accept="image/*,application/pdf,.pdf" onchange="handleUpload(this,'${item.id}')">
+          <button class="btn-attach-label" onclick="addSampleTicket('${item.id}')">+ 샘플 티켓</button>
+          ${partialBtn}
+          ${mapBtn}
+          ${ticketHtml}
+        </div>`;
+
+      return `
+        <li class="task-item ${done ? 'completed' : ''} ${sel ? 'selected' : ''} ${isMemo ? 'memo-task' : ''} ${isTodayNow ? 'is-now' : ''}"
+            id="item-${item.id}"
+            style="border-left-color:${color}"
+            draggable="${editMode}"
+            ondragstart="dragSrc={id:'${item.id}',key:'${containerKey}'}"
+            ondragover="event.preventDefault()"
+            ondrop="handleDrop('${item.id}','${containerKey}')"
+            onclick="${editMode ? `toggleSelect('${item.id}')` : (isMemo ? '' : `toggleCheck('${item.id}')`)}">
+          <span class="drag-handle">⠿</span>
+          ${isMemo ? '' : `<div class="check-circle"><svg viewBox="0 0 12 10"><polyline points="1,5 4.5,8.5 11,1"/></svg></div>`}
+          <div class="task-body">
+            <div class="task-top">
+              <div class="task-top-row">
+                ${timeHtml}
+                ${typeBadge}
+                ${linkedBadge}
+                <span class="task-title">${item.title}</span>
+              </div>
+              <button class="btn-edit-item" onclick="event.stopPropagation();enterEdit('${item.id}')" title="수정">✏️</button>
+            </div>
+            ${item.desc ? `<p class="task-desc">${item.desc}</p>` : ''}
+            ${tipsHtml}
+            ${metaHtml}
+          </div>
+        </li>`;
+    }
+
+    function renderAddBlock(tab, containerKey) {
+      if (addingToKey === containerKey) {
+        return `
+          <div class="task-item" style="border-left-color:#94a3b8;cursor:default;">
+            <div class="edit-form">
+              <input class="edit-input" id="add-title-${containerKey}" placeholder="새 항목 제목 입력" />
+              <input class="edit-input" id="add-desc-${containerKey}" placeholder="설명 (선택)" />
+              <input class="edit-input" id="add-tips-${containerKey}" placeholder="메모 / ⚠️ 주의사항 (선택)" />
+              ${tab === 'itinerary' ? `<input class="edit-input" id="add-time-${containerKey}" placeholder="시간 예: 16:00 (선택)" />` : ''}
+              <div class="edit-actions" style="justify-content:flex-end;">
+                <button class="btn-cancel-edit" onclick="addingToKey=null;render()">취소</button>
+                <button class="btn-save-edit" onclick="confirmAdd('${tab}','${containerKey}')">추가</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      return `<button class="btn-add-task" onclick="startAdd('${containerKey}')">+ 항목 추가</button>`;
+    }
+
+    function render() {
+      renderRoleBadge();
+      updateProgress();
+      const area = document.getElementById('content-area');
+      const sb = document.getElementById('sidebar-nav');
+
+      if (state.activeTab === 'itinerary') {
+        sb.innerHTML = state.itineraryCities.map(c => {
+          const all = c.days.flatMap(d => d.items);
+          const done = all.filter(i => state.checks[i.id]).length;
+          return `<button class="sidebar-item" onclick="document.getElementById('city-${c.id}').scrollIntoView({behavior:'smooth'})">
+            <span class="sidebar-item-left"><span class="sidebar-dot" style="background:${c.color}"></span>${c.title.split(' (')[0]}</span>
+            <span class="sidebar-cnt">${done}/${all.length}</span>
+          </button>`;
+        }).join('');
+
+        const flexCity = state.itineraryCities.find(c => simDate >= c.startDate && simDate <= c.endDate && !c.days.some(d => d.date === simDate));
+        const bannerText = buggyDateMode
+          ? `⚠️ 구버전 일차(dk===1) 오인 재현: 07-01 기준인데도 런던·파리·취리히의 '1일차'가 모두 오늘로 오표시됩니다!`
+          : (flexCity
+              ? `✨ v45.9 유동 일정 처리: ${simDate}은 고정 일차가 없지만 ${flexCity.title.split(' (')[0]} 기간 범위 안이므로 도시부터 자동으로 엽니다.`
+              : `✨ v45.9 실제 날짜 비교: ${simDate} · ${simTime} 기준 해당 날짜와 90분 진행 구간만 정확히 강조합니다.`);
+
+        area.innerHTML = `
+          <div class="timeline-today-banner ${buggyDateMode ? 'buggy' : ''}">
+            <span>${bannerText}</span>
+          </div>` +
+          state.itineraryCities.map(c => {
+            const all = c.days.flatMap(d => d.items);
+            const done = all.filter(i => state.checks[i.id]).length;
+            const memoOpen = !!openMemos[c.id];
+            const memoEdit = editingMemoCity === c.id;
+            return `
+              <div class="city-wrap" id="city-${c.id}">
+                <button class="city-card" style="border-left-color:${c.color}" onclick="toggleCity('${c.id}')">
+                  <span class="city-card-left">
+                    <span class="city-card-title">${c.title}</span>
+                    <span class="city-count-badge" style="background:${c.color}">${done}/${all.length}</span>
+                    ${flexCity && flexCity.id === c.id ? `<span class="day-today-tag">유동 일정 범위</span>` : ''}
+                  </span>
+                  <span style="display:flex;align-items:center;gap:8px;">
+                    <span class="btn-city-map" onclick="openCityMap('${c.id}', event)">🗺️ 도시 지도</span>
+                    <span style="font-size:11px;color:var(--text-muted);">${openCities[c.id] ? '▲' : '▼'}</span>
+                  </span>
+                </button>
+                <div class="accordion-body ${openCities[c.id] ? 'open' : ''}">
+                  <div class="city-memo-block">
+                    <div class="city-memo-header" onclick="toggleMemo('${c.id}')">
+                      <span class="city-memo-title">📝 도시 메모</span>
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <button class="btn-memo-edit" onclick="startMemoEdit('${c.id}', event)">편집</button>
+                        <span style="font-size:10px;color:var(--text-muted);">${memoOpen ? '▲' : '▼'}</span>
+                      </div>
+                    </div>
+                    <div class="city-memo-body ${memoOpen ? 'open' : ''}">
+                      ${memoEdit
+                        ? `<textarea class="edit-input" id="memo-ta-${c.id}" style="min-height:90px;">${state.cityMemos[c.id] || ''}</textarea>
+                           <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">
+                             <button class="btn-cancel-edit" onclick="editingMemoCity=null;render()">취소</button>
+                             <button class="btn-save-edit" onclick="saveMemo('${c.id}')">저장</button>
+                           </div>`
+                        : `<div>${state.cityMemos[c.id] || '메모가 없습니다.'}</div>`}
+                    </div>
+                  </div>
+                  ${c.days.map(d => {
+                    const dd = d.items.filter(i => state.checks[i.id]).length;
+                    const key = `${c.id}::${d.dk}`;
+                    const isTrueToday = d.date === simDate;
+                    const isBuggyToday = buggyDateMode && d.dk === '1' && !isTrueToday;
+                    return `
+                      <div class="day-group">
+                        <button class="day-header" onclick="toggleDay('${key}')">
+                          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="day-label">${d.label}</span>
+                            ${isTrueToday ? `<span class="day-today-tag">오늘 일정</span>` : ''}
+                            ${isBuggyToday ? `<span class="day-bug-tag">⚠️ 구버전 오류: 오늘로 오표시</span>` : ''}
+                          </span>
+                          <span style="display:flex;align-items:center;gap:6px;">
+                            <span class="btn-city-map" onclick="openDayMap('${c.id}','${d.dk}', event)">🗺️ Day 동선</span>
+                            <span class="day-count ${dd === d.items.length && d.items.length ? 'done' : ''}">${dd}/${d.items.length}</span>
+                          </span>
+                        </button>
+                        <div class="day-body ${openDays[key] ? 'open' : ''}">
+                          <ul>${d.items.map(item => renderTaskCard(item, c.color, key, 'itinerary')).join('')}</ul>
+                          ${editMode ? `<div class="drop-target-zone" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');handleDrop(null,'${key}')">여기로 드래그해 일차 이동</div>` : ''}
+                          ${renderAddBlock('itinerary', key)}
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          }).join('');
+        return;
+      }
+
+      const sections = state[state.activeTab];
+      sb.innerHTML = sections.map(sec => {
+        const items = sec.items.filter(i => !i.isMemo);
+        const done = items.filter(i => state.checks[i.id]).length;
+        return `<button class="sidebar-item" onclick="document.getElementById('sec-${sec.key}').scrollIntoView({behavior:'smooth'})">
+          <span class="sidebar-item-left"><span class="sidebar-dot" style="background:${sec.color}"></span>${sec.title}</span>
+          <span class="sidebar-cnt">${items.length ? `${done}/${items.length}` : '참고'}</span>
+        </button>`;
+      }).join('');
+
+      area.innerHTML = sections.map(sec => {
+        const items = sec.items.filter(i => !i.isMemo);
+        const done = items.filter(i => state.checks[i.id]).length;
+        return `
+          <section class="cat-section" id="sec-${sec.key}">
+            <div class="cat-header">
+              <h2 class="cat-title">${sec.title}</h2>
+              <div class="cat-line"></div>
+              <span class="cat-count">${items.length ? `${done}/${items.length} 완료` : `${sec.items.length}건`}</span>
+            </div>
+            <ul>${sec.items.map(item => renderTaskCard(item, sec.color, sec.key, state.activeTab)).join('')}</ul>
+            ${editMode ? `<div class="drop-target-zone" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');handleDrop(null,'${sec.key}')">여기로 드래그해 카테고리 이동</div>` : ''}
+            ${renderAddBlock(state.activeTab, sec.key)}
+          </section>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab-btn, .btab').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab')) {
+      state.activeTab = params.get('tab');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === state.activeTab));
+      document.querySelectorAll('.btab').forEach(b => b.classList.toggle('btab-active', b.dataset.tab === state.activeTab));
+    }
+    render();
+    if (params.get('map')) {
+      const loc = findItemLocation(params.get('map'));
+      if (loc && loc.list[loc.idx]?.lat) {
+        const it = loc.list[loc.idx];
+        openMapModal(it.lat, it.lng, it.title, it.locName || '');
+      }
+    }
+  </script>
+</body>
+</html>

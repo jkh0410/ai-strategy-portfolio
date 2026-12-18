@@ -1,0 +1,56 @@
+# AI Strategy & Verification Portfolio
+
+**AI가 채운 값을 원문과 대조하고, 실무자가 근거를 확인할 수 있는 도구를 만듭니다** (`JEONG KYUNGHO` / `@jkh0410`)
+
+직접 기획·구축·운영한 웹 서비스(`Google Sheets·Apps Script·Firebase`, `Supabase PostgreSQL` 연동 구조), 머신러닝 데이터 연구, 운영 DB 이중 집계 대조, 고객 조사 및 승인형 업무 자동화 시제품을 정리한 포트폴리오 저장소입니다. 실제 개인정보·계좌·운영 DB 키·사내 기밀 문서는 보안상 분리하고, 마스킹된 동기화 보호 코드·읽기 전용 집계 SQL과 브라우저 상태 저장(`localStorage`) 기반 샌드박스 데모를 함께 수록했습니다. *(Euro Planner 지도는 외부 OpenStreetMap 타일을 사용합니다.)*
+
+---
+
+## 라이브 서비스 · 공개 데모 · 수료 검증
+
+- **GitHub Pages 포트폴리오 허브:** [https://jkh0410.github.io/ai-strategy-portfolio/](https://jkh0410.github.io/ai-strategy-portfolio/)
+- **Englitch 실서비스 (Netlify):** [https://englitch.netlify.app/](https://englitch.netlify.app/) *(활성 어휘 카드 1,506장)*
+- **Euro Planner 공개 데모:** [https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/](https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/)
+- **B Day Fun Thing & DB 집계 대조 데모:** [https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/](https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/)
+- **Google AI Professional Certificate (2026.12.18 수료, 8개 과정):** [Coursera 공식 검증](https://coursera.org/verify/professional-cert/358WXGD279KA)
+
+---
+
+## 핵심 케이스 요약 (직무 적합도 순)
+
+| 프로젝트 | 핵심 역량 | AI 활용 · 검증 기준 | 확인된 결과 · 한계 |
+| :--- | :--- | :--- | :--- |
+| **[01. Englitch](./projects/01-englitch/)** | AI 작업 분담 및 생성 결과 품질 관리 | Notion 장기 기억·3역할 분리(MCP 웹 플래너 반영). 마지막 836행 2,508칸 누락 418행×2 보완, 3초 연상 기준 제안 및 비전 AI 1,367장 검토 | 활성 **1,506장**(기본 1,398장+추가 카드 108장 · MP3 음성 216개). 부적합 421장 중 125장 교체·296장 해제. 실제 회상 시간은 미측정 |
+| **[02. WORFIN](./projects/05-business-cases/)** | 사업 문제를 실제 업무 절차로 설계 | 연 소득 7,500만 원+ 복식부기 의무 IT 프리랜서 설정, 경쟁사 3곳·출처 14개·미주 15개 검토. 기본 수동 모드(담당자 표지 승인 → AI 본문 생성 → 담당자 본문 승인 → Pillow 출력) | Python 모듈 5개·프롬프트 6종 · 가상 문구 1080×1080 PNG 5장 출력 확인. Figma 자동 배치 미검증 · 실제 SNS 미투입 |
+| **[03. 페스티벌 분석](./projects/02-festival-analysis/)** | 데이터 기반 대안 비교 및 기회비용 선택 | KOPIS 50위 밖·음원 차트(5/24, 20.8%) 한계로 질문 전환. 11개 축제 출연 521건·댓글 197,038건 → 공통 444건(관측 급증 82건, 18.5%). 출연·미출연 일정 **49쌍 `p=0.581`**·비판 50건 제외 모델 3 AP `+0.00013` | 6전략 중 본분석 모델 3 점수순 우선 시험 제안: 216자리 기준 급증 적중 42→41건(−1)·비반복 후보 182→200자리(+18). 협업 단독만 215자리 |
+| **[04. Euro Planner](./projects/03-euro-planner/)** | 실사용 환경 설계 및 데이터 유실 예방 | iPad 단일 HTML 유지, 16개 시트 437행(일정 210행·구분 52행). 체크 기록·티켓 각각 최초 수신 전 저장 차단, 실제 날짜 비교·유동 일정 도시 우선 표시 + [동기화 보호 코드](./projects/03-euro-planner/architecture_snippets/firebase_sync_guard.js) | 두 저장소 중복 제외 프로젝트 전체 183커밋. AI 수정본 46셀(날짜 39·내용 7) 검토. 공개 예시 코드 5기능 검증 |
+| **[05. B Day Fun Thing](./projects/04-bday-funding/)** | 외부 사용자 기록의 신뢰성 해석 | Stitch 폐기 → Claude 로직 우선·Supabase 연동. 목표 2만→4만 기록 시 200%(막대 100%). 송금 앱 이동 전 요청 저장(기존 품목 누적액 갱신 함수 호출 / 새 품목 초기 누적액 등록) + [집계 SQL](./projects/04-bday-funding/audit_queries.sql) | 2026.12.10 집계: 표시액 449,741원(11/20 도달)이 요청액 428,511원(22건·고유 표시명 20개)보다 5개 품목 순합 **21,230원** 많아 원인 미확정으로 두 값 보존 |
+
+---
+
+## 저장소 구조
+
+```text
+ai-strategy-portfolio/
+├── docs/                                # GitHub Pages 정적 허브 & 인터랙티브 데모
+│   ├── index.html
+│   ├── euro-planner/index.html          # 기능 재현 공개 데모 (예시 데이터)
+│   ├── bday-funding/index.html          # 예외 처리 & DB 집계 대조 데모 (예시 데이터)
+│   └── assets/
+├── projects/
+│   ├── 01-englitch/                     # Englitch 3단계 발전사 · QA 기준 & UI 캡처
+│   ├── 02-festival-analysis/            # 페스티벌 연구 요약, 차트, 정제된 Python 스크립트
+│   ├── 03-euro-planner/                 # Euro Planner 요약, 데모 캡처 & 마스킹 동기화 코드
+│   ├── 04-bday-funding/                 # B Day Fun Thing 스키마·예외 로직 & audit_queries.sql
+│   └── 05-business-cases/               # WORFIN 고객 조사·시연·카드뉴스 시제품 요약 (기밀 제외)
+└── README.md
+```
+
+---
+
+## 프로젝트에서 지킨 네 가지 원칙
+
+1. **피드백 수용과 기획 전환:** 대학 광고동아리 Co.ad 산학 광고제에서 피드백을 수용해 기획 방향을 변경하고 팀 우수상을 받았습니다.
+2. **다음 사람이 이어받는 기록:** 공군 국방통합데이터센터 2센터 관제(사이버체계운용 30110)에서 교대 엑셀 기록과 후임 교육 자료를 정리했습니다.
+3. **완료 보고 대신 원본 대조:** AI 완료 보고 엑셀의 마지막 836행 빈칸 적발 및 기기 전환 시 빈 화면 덮어쓰기 차단을 구현했습니다.
+4. **AI 실행과 사람 판단·집계의 분리:** 담당자의 표지·본문 승인 이후 다음 단계가 실행되는 수동 모드와, 원인 미확정 차액(21,230원) 분리 보존 원칙을 지켰습니다.
