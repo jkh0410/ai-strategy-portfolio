@@ -12,7 +12,7 @@
 - **Englitch 실서비스 (Netlify):** [https://englitch.netlify.app/](https://englitch.netlify.app/) *(활성 어휘 카드 1,506장)*
 - **Euro Planner 공개 데모:** [https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/](https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/)
 - **B Day Fun Thing & DB 집계 대조 데모:** [https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/](https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/)
-- **Google AI Professional Certificate (2026.12.18 수료, 8개 과정):** [Coursera 공식 검증](https://coursera.org/verify/professional-cert/358WXGD279KA)
+- **Google AI Professional Certificate (8개 과정):** [Coursera 공식 검증](https://coursera.org/verify/professional-cert/358WXGD279KA) · 수료증 PDF 기준 2026.12.18 (한국어 검증 화면에는 2026.12.19로 표시)
 
 ---
 
