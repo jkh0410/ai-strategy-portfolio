@@ -3,29 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B Day Fun Thing · 풀기능 공개 데모 &amp; DB 감사</title>
+  <title>B Day Fun Thing · 공개 샌드박스 &amp; DB 집계 대조</title>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #ffffff;
       --fg: #111111;
-      --muted: #888888;
-      --muted-light: #bbbbbb;
-      --border: #eaeaea;
+      --muted: #666666;
+      --muted-light: #aaaaaa;
+      --border: #e5e7eb;
       --card-bg: #f7f7f7;
       --accent: #e8590c;
       --accent-soft: #fd7e14;
       --accent-light: #fff4e6;
       --green: #2b8a3e;
       --green-light: #ebfbee;
+      --blue: #1d4ed8;
+      --blue-light: #eff6ff;
+      --amber: #b45309;
+      --amber-light: #fffbeb;
       --danger: #d43333;
+      --danger-light: #fef2f2;
       --navy: #1f2d3d;
     }
     body {
       font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
       color: var(--fg);
       background: var(--bg);
-      line-height: 1.6;
+      line-height: 1.55;
       padding-bottom: 92px;
       overflow-x: hidden;
     }
@@ -48,7 +53,7 @@
     .demo-strip a:hover { color: #fff; }
     .admin-banner {
       display: none;
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       padding: 10px 24px;
       background: var(--fg);
@@ -65,47 +70,52 @@
     }
 
     header {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 26px 24px 18px;
+      padding: 22px 24px 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
-    header p { font-size: 13px; color: var(--muted); }
+    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 3px; }
+    header p { font-size: 12.5px; color: var(--muted); }
     .hdr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-outline {
       font-size: 12px; font-weight: 700; padding: 6px 12px;
       border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--fg); cursor: pointer;
     }
     .btn-outline:hover { border-color: var(--fg); }
+    .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; border-color: var(--border); }
 
     /* HERO */
-    .funding-hero { max-width: 720px; margin: 0 auto; padding: 0 24px 20px; }
+    .funding-hero { max-width: 760px; margin: 0 auto; padding: 0 24px 16px; }
     .hero-card {
       background: var(--fg); color: var(--bg); border-radius: 14px;
-      padding: 22px 24px; position: relative; overflow: hidden;
+      padding: 20px 24px; position: relative; overflow: hidden;
     }
     .hero-card::after {
       content: ''; position: absolute; top: -30px; right: -20px;
       width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.04);
     }
-    .hero-label { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-    .hero-amount-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .hero-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
-    .hero-goal { font-size: 13.5px; color: rgba(255,255,255,0.5); }
-    .hero-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.14); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
-    .hero-bar-fill { height: 100%; background: var(--accent-soft); border-radius: 3px; transition: width 0.4s ease; }
-    .hero-stats { display: flex; gap: 16px; font-size: 12px; color: rgba(255,255,255,0.62); flex-wrap: wrap; }
+    .hero-label { font-size: 11px; color: rgba(255,255,255,0.62); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
+    .hero-amount-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .hero-amount { font-size: 29px; font-weight: 800; letter-spacing: -0.03em; }
+    .hero-goal { font-size: 13.5px; color: rgba(255,255,255,0.58); }
+    .hero-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+    .hero-bar-fill { height: 100%; background: var(--accent-soft); border-radius: 3px; transition: width 0.35s ease; }
+    .hero-stats { display: flex; gap: 16px; font-size: 12px; color: rgba(255,255,255,0.72); flex-wrap: wrap; }
     .hero-stats strong { color: #fff; font-weight: 700; }
 
     /* CONTROLS & STRIPS */
     .controls-bar {
-      max-width: 720px; margin: 0 auto; padding: 6px 24px 14px;
+      max-width: 760px; margin: 0 auto; padding: 4px 24px 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .sort-note {
+      max-width: 760px; margin: 0 auto; padding: 0 24px 10px;
+      font-size: 11.5px; color: var(--muted);
     }
     .toggle-group { display: flex; gap: 6px; }
     .toggle-btn {
@@ -114,62 +124,62 @@
     }
     .toggle-btn.active { background: var(--fg); color: #fff; border-color: var(--fg); }
 
-    .section { max-width: 720px; margin: 0 auto; padding: 8px 0 18px; }
-    .cat-strip { margin-bottom: 16px; position: relative; }
-    .cat-header { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; margin-bottom: 10px; }
-    .cat-title { font-size: 14.5px; font-weight: 800; }
+    .section { max-width: 760px; margin: 0 auto; padding: 4px 0 12px; }
+    .cat-strip { margin-bottom: 14px; position: relative; }
+    .cat-header { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; margin-bottom: 8px; }
+    .cat-title { font-size: 14px; font-weight: 800; }
     .cat-count { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 6px; }
     .cat-hint { font-size: 11px; color: var(--muted-light); }
     .cat-scroll {
-      display: flex; gap: 10px; overflow-x: auto; padding: 0 24px 10px;
+      display: flex; gap: 10px; overflow-x: auto; padding: 0 24px 8px;
       scroll-snap-type: x proximity; scrollbar-width: none;
     }
     .cat-scroll::-webkit-scrollbar { display: none; }
     .cat-strip::after {
-      content: ''; position: absolute; top: 34px; right: 0; bottom: 10px; width: 44px;
+      content: ''; position: absolute; top: 32px; right: 0; bottom: 8px; width: 38px;
       pointer-events: none; background: linear-gradient(to right, transparent, rgba(255,255,255,0.92) 80%, #fff);
     }
 
     .h-card {
-      flex: 0 0 162px; min-width: 162px; background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 13px 12px; display: flex; flex-direction: column;
+      flex: 0 0 168px; min-width: 168px; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px 13px 11px; display: flex; flex-direction: column;
       justify-content: space-between; cursor: pointer; position: relative; scroll-snap-align: start;
       transition: border-color .15s, transform .12s;
     }
-    .h-card:hover { border-color: #bbb; transform: translateY(-1px); }
+    .h-card:hover { border-color: #9ca3af; transform: translateY(-1px); }
     .badge {
       position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 800;
       padding: 2px 6px; border-radius: 4px; line-height: 1.3;
     }
-    .badge-almost { background: var(--accent-light); color: var(--accent); }
-    .badge-done { background: var(--green-light); color: var(--green); }
-    .badge-over { background: #fff3bf; color: #b45309; }
-    .badge-hot { background: #fff3bf; color: #e67700; }
-    .h-name { font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; padding-right: 66px; min-height: 36px; }
-    .h-price { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .badge-almost { background: var(--accent-light); color: var(--accent); border: 1px solid #ffd8a8; }
+    .badge-done { background: var(--green-light); color: var(--green); border: 1px solid #b2f2bb; }
+    .badge-over { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-hot { background: #fff3bf; color: #d97706; }
+    .h-name { font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; padding-right: 0; padding-top: 18px; min-height: 52px; word-break: keep-all; }
+    .h-price { font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
     .h-bar { width: 100%; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
     .h-bar-fill { height: 100%; border-radius: 2px; }
     .h-bar-fill.low { background: var(--muted-light); }
     .h-bar-fill.mid { background: var(--accent-soft); }
     .h-bar-fill.high { background: var(--green); }
     .h-pct { font-size: 10.5px; color: var(--muted); }
-    .h-contribs { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .h-contribs { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
 
     /* EXPANDABLE ALL GRID */
-    .all-toggle-wrap { max-width: 720px; margin: 0 auto; padding: 0 24px 12px; }
+    .all-toggle-wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 12px; }
     .all-toggle {
       font-size: 12.5px; font-weight: 700; color: var(--muted); background: none;
       border: 1px solid var(--border); border-radius: 8px; padding: 9px 0; width: 100%; cursor: pointer;
     }
     .all-toggle:hover { border-color: var(--fg); color: var(--fg); }
-    .all-grid-wrap { display: none; max-width: 720px; margin: 0 auto; padding: 0 24px 18px; }
+    .all-grid-wrap { display: none; max-width: 760px; margin: 0 auto; padding: 0 24px 16px; }
     .all-grid-wrap.open { display: block; }
     .all-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .all-grid .h-card { flex: none; min-width: 0; width: 100%; }
 
     /* ADMIN ADD FORM */
     .add-form {
-      display: none; max-width: 720px; margin: 0 auto 18px; padding: 16px 24px;
+      display: none; max-width: 760px; margin: 0 auto 16px; padding: 16px 24px;
       background: var(--card-bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
     .admin-mode .add-form { display: block; }
@@ -178,88 +188,181 @@
       flex: 1 1 130px; min-width: 0; font-size: 12.5px; padding: 8px 11px;
       border: 1px solid var(--border); border-radius: 6px; background: #fff; outline: none;
     }
-    .btn-dark { font-size: 12.5px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 6px; background: var(--fg); color: #fff; cursor: pointer; }
+    .btn-dark { font-size: 12.5px; font-weight: 700; padding: 9px 16px; border: none; border-radius: 7px; background: var(--fg); color: #fff; cursor: pointer; }
+    .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-accent { font-size: 12.5px; font-weight: 700; padding: 9px 16px; border: none; border-radius: 7px; background: var(--accent); color: #fff; cursor: pointer; }
+    .btn-accent:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* SHAREHOLDERS FEED */
-    .shareholders-section { max-width: 720px; margin: 0 auto; padding: 20px 24px; border-top: 1px solid var(--border); }
+    .shareholders-section { max-width: 760px; margin: 0 auto; padding: 18px 24px; border-top: 1px solid var(--border); }
     .shareholders-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .shareholders-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-    .feed-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .shareholders-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .feed-item { padding: 9px 0; border-bottom: 1px solid var(--border); }
     .feed-item:last-child { border-bottom: none; }
-    .feed-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .feed-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .feed-name { font-size: 13px; font-weight: 700; }
     .feed-amount { font-size: 13px; font-weight: 700; }
     .feed-gift { font-size: 12px; color: var(--muted); }
     .feed-msg { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; }
-
-    /* DB AUDIT PANEL */
-    .audit-section {
-      max-width: 720px; margin: 12px auto 0; padding: 18px 24px;
-      background: #fafaf7; border: 1px solid var(--border); border-radius: 14px;
+    .feed-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; margin-left: 6px;
+      padding: 1px 6px; border-radius: 4px; background: #eef2ff; color: #3730a3;
     }
-    .audit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-    @media (max-width: 640px) { .audit-grid { grid-template-columns: 1fr 1fr; } }
-    .audit-stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .audit-stat .num { font-size: 15px; font-weight: 800; }
-    .audit-stat .lbl { font-size: 11px; color: var(--muted); }
+
+    /* RECONCILIATION PANELS (M08) */
+    .recon-wrap { max-width: 760px; margin: 8px auto 0; padding: 0 24px; display: grid; gap: 12px; }
+    .audit-panel {
+      padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .audit-panel.historical {
+      background: #f8fafc; border-color: #cbd5e1;
+    }
+    .audit-panel.sandbox {
+      background: #fffbeb; border-color: #fde68a;
+    }
+    .panel-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; margin-bottom: 6px;
+    }
+    .panel-tag.hist { background: #e2e8f0; color: #334155; }
+    .panel-tag.live { background: #fef3c7; color: #92400e; }
+    .audit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 8px; }
+    @media (max-width: 640px) {
+      .audit-grid { grid-template-columns: 1fr 1fr; }
+      .all-grid { grid-template-columns: 1fr; }
+    }
+    .audit-stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+    .audit-stat .num { font-size: 14.5px; font-weight: 800; }
+    .audit-stat .lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .audit-note { font-size: 11.5px; color: #475569; line-height: 1.45; }
 
     /* STICKY BOTTOM CTA */
     .sticky-bottom {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.96);
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,.97);
       border-top: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: center; z-index: 40;
     }
     .sticky-bottom button {
-      font-size: 14.5px; font-weight: 700; width: 100%; max-width: 672px;
+      font-size: 14.5px; font-weight: 700; width: 100%; max-width: 712px;
       padding: 13px 0; border: none; border-radius: 8px; background: var(--fg); color: #fff; cursor: pointer;
     }
 
     /* BOTTOM SHEETS / MODALS */
     .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 100;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
       display: none; align-items: flex-end; justify-content: center;
     }
     .overlay.open { display: flex; }
     .sheet {
       background: #fff; width: 100%; max-width: 680px; border-radius: 16px 16px 0 0;
-      padding: 24px 24px 30px; max-height: 85vh; overflow-y: auto;
+      padding: 20px 22px 26px; max-height: 90vh; overflow-y: auto;
     }
-    .modal-field { margin-bottom: 14px; }
-    .modal-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .disclosure-banner {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+      border-radius: 8px; padding: 8px 11px; font-size: 11.5px; line-height: 1.45; margin-bottom: 12px;
+    }
+    .step-indicator {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px;
+    }
+    .step-pill {
+      text-align: center; font-size: 10.5px; font-weight: 700; padding: 5px 3px;
+      border-radius: 6px; background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step-pill.active { background: var(--fg); color: #fff; border-color: var(--fg); }
+    .step-pill.done { background: var(--green-light); color: var(--green); border-color: #b2f2bb; }
+    .flow-step { display: none; }
+    .flow-step.active { display: block; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
     .modal-field input, .modal-field select, .modal-field textarea {
       width: 100%; font-size: 13.5px; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 6px; background: #fff; outline: none;
+      border-radius: 7px; background: #fff; outline: none;
     }
+    .modal-field input:focus, .modal-field select:focus { border-color: var(--fg); }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .field-error {
+      display: none; margin-top: 6px; padding: 7px 10px; border-radius: 7px;
+      background: var(--danger-light); border: 1px solid #fca5a5; color: var(--danger);
+      font-size: 12px; font-weight: 700;
+    }
+    .field-error.show { display: block; }
+    .field-info {
+      display: none; margin-top: 6px; padding: 7px 10px; border-radius: 7px;
+      background: var(--amber-light); border: 1px solid #fcd34d; color: #92400e;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .field-info.show { display: block; }
     .select-info { display: none; margin-top: 8px; padding: 10px 12px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border); }
     .select-info.show { display: block; }
     .quick-chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .quick-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; }
-    .pay-step { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
-    .pay-step.show { display: block; }
+    .quick-chip {
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-bg); cursor: pointer;
+    }
+    .quick-chip:hover { border-color: var(--fg); }
+    .quick-chip:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f4f6; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-row > button { flex: 1; }
+    .confirm-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 13px;
+    }
+    .confirm-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+    .confirm-row:last-child { border-bottom: none; }
+    .confirm-row span { color: var(--muted); }
+    .inapp-toggle {
+      display: flex; align-items: flex-start; gap: 8px; background: #fffbeb; border: 1px solid #fcd34d;
+      border-radius: 9px; padding: 10px 12px; font-size: 12px; color: #78350f; margin-bottom: 12px; cursor: pointer;
+    }
+    .method-list { display: grid; gap: 8px; }
+    .method-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .method-btn:hover { border-color: var(--fg); background: #f1f5f9; }
+    .method-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .method-title { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
+    .method-desc { font-size: 11.5px; color: #475569; line-height: 1.4; }
+    .result-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .result-badges { grid-template-columns: 1fr; } }
+    .status-card {
+      padding: 10px 12px; border-radius: 9px; font-size: 12px; line-height: 1.4;
+    }
+    .status-card.recorded { background: var(--green-light); border: 1px solid #86efac; color: #14532d; }
+    .status-card.unverified { background: var(--amber-light); border: 1px solid #fcd34d; color: #78350f; }
+    .mock-screen {
+      background: #f8fafc; border: 1.5px dashed #64748b; border-radius: 11px; padding: 14px; font-size: 12.5px;
+    }
+    .mock-screen .mock-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px;
+      background: #334155; color: #fff; margin-bottom: 6px;
+    }
     .detail-admin { display: none; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .admin-mode .detail-admin { display: flex; }
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(14px);
       background: var(--fg); color: #fff; font-size: 12.5px; font-weight: 600;
       padding: 10px 20px; border-radius: 8px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 150;
+      max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="demo-strip">
-    <span>B DAY FUN THING · 실제 운영 서비스(Supabase 연동)의 보안 분리 공개 샌드박스 (로컬 저장 · 계좌/키/비밀번호 제외)</span>
+    <span>B DAY FUN THING · 공개 샌드박스 (브라우저 로컬 저장 전용 · 실제 계좌/송금 링크/운영 DB 미연결)</span>
     <a href="../">← 포트폴리오 허브로 돌아가기</a>
   </div>
 
   <div class="admin-banner">
-    <span>🔧 데모 관리자 모드 활성 (선물 추가 · 수정 · 삭제 가능)</span>
+    <span>🔧 데모 관리자 모드 활성 (선물 추가 · 수정 · 삭제 가능 · 브라우저 전용)</span>
     <button onclick="toggleAdmin(false)">관리자 모드 끄기</button>
   </div>
 
   <header>
     <div>
       <h1>선물 위시리스트 펀딩 (예시 데모)</h1>
-      <p>지인들이 선물별 목표액과 진행 상황을 보고 함께 참여하는 개인 펀딩 웹앱</p>
+      <p>송금 방식 선택 · 참여 요청 기록 · 운영 DB 집계 대조를 체험하는 공개 샌드박스</p>
     </div>
     <div class="hdr-actions">
       <button class="btn-outline" id="btn-admin-toggle" onclick="toggleAdmin()">관리자 모드</button>
@@ -269,26 +372,26 @@
 
   <section class="funding-hero">
     <div class="hero-card">
-      <div class="hero-label">Birthday Fund · Live Demo State</div>
+      <div class="hero-label">Birthday Fund · Local Browser Sandbox (Not Live DB)</div>
       <div class="hero-amount-row">
         <span class="hero-amount" id="hero-funded">0원</span>
         <span class="hero-goal">/ <span id="hero-total">0원</span></span>
       </div>
       <div class="hero-bar"><div class="hero-bar-fill" id="hero-bar-fill" style="width:0%"></div></div>
       <div class="hero-stats">
-        <span>예시 고유 표시명 <strong id="hero-donors">0</strong>개</span>
-        <span><strong id="hero-items">0</strong>개 아이템</span>
-        <span><strong id="hero-done">0</strong>개 달성</span>
+        <span>고유 표시명 <strong id="hero-donors">0</strong>개</span>
+        <span><strong id="hero-items">0</strong>개 품목</span>
+        <span>목표 도달 <strong id="hero-done">0</strong>개</span>
       </div>
     </div>
   </section>
 
   <!-- ADMIN ADD FORM -->
   <section class="add-form">
-    <div style="font-size:13px;font-weight:800;">+ 관리자 선물 추가</div>
+    <div style="font-size:13px;font-weight:800;">+ 관리자 선물 추가 (데모용)</div>
     <div class="form-row">
       <input class="input-field" id="adm-name" placeholder="선물 이름" />
-      <input class="input-field" id="adm-price" type="number" placeholder="목표 금액(원)" step="1000" />
+      <input class="input-field" id="adm-price" type="number" placeholder="목표 금액(원)" step="1000" min="1000" />
       <select class="select-field" id="adm-cat">
         <option value="travel">✈️ 여행 준비물</option>
         <option value="tech">💻 작업 · 디지털</option>
@@ -302,11 +405,14 @@
   </section>
 
   <div class="controls-bar">
-    <div style="font-size:13px;font-weight:800;">카테고리별 현황 (가로 스크롤 · 카드 클릭 시 상세)</div>
+    <div style="font-size:13px;font-weight:800;">카테고리별 현황 (카드 클릭 시 상세)</div>
     <div class="toggle-group">
-      <button class="toggle-btn active" id="sort-score" onclick="setSort('score')">진행도 우선 정렬</button>
+      <button class="toggle-btn active" id="sort-score" onclick="setSort('score')">진행 상태 우선 정렬</button>
       <button class="toggle-btn" id="sort-default" onclick="setSort('default')">기본 순서</button>
     </div>
+  </div>
+  <div class="sort-note">
+    ※ 공개 데모 정렬 보완: 반올림 전 원값 기준으로 <strong>70% 이상 100% 미만(잔액 적은 순) → 0% 초과 70% 미만 → 0% → 100% 이상</strong> 구간을 먼저 비교해 고액 품목이 후순위로 밀리지 않게 개선했습니다. (실제 운영본은 100만 단위 오름차순 점수식 사용)
   </div>
 
   <section class="section" id="cat-strips"></section>
@@ -320,42 +426,55 @@
 
   <section class="shareholders-section">
     <div class="shareholders-header">
-      <span class="shareholders-title">참여 기록 (Shareholders Feed)</span>
+      <span class="shareholders-title">가상 참여 요청 기록 (Sandbox Feed)</span>
       <button class="btn-outline" style="font-size:11px;padding:4px 10px;" id="feed-toggle-btn" onclick="toggleFeed()">전체 보기</button>
     </div>
     <div id="feed-list"></div>
   </section>
 
-  <section class="audit-section">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-      <h3 style="font-size:14.5px;font-weight:800;">운영 DB 이중 집계 감사 (실제 Supabase 검증 결과 + 실시간 대조)</h3>
-      <button class="btn-outline" style="font-size:11px;" onclick="simulateSyncGap()">테스트 삭제 불일치 재현</button>
+  <!-- M08: VISUALLY SEPARATED HISTORICAL SNAPSHOT VS LIVE SANDBOX RECONCILIATION -->
+  <section class="recon-wrap">
+    <div class="audit-panel historical">
+      <span class="panel-tag hist">과거 운영 DB 스냅샷 · 2026.12.10 읽기 전용 SQL 집계 (정적 기록)</span>
+      <h3 style="font-size:14px;font-weight:800;margin-bottom:2px;">운영 DB 이중 집계 대조 결과 (실시간 연결 아님)</h3>
+      <div class="audit-grid">
+        <div class="audit-stat">
+          <div class="num">449,741원</div>
+          <div class="lbl">2026.12.10 운영 DB 화면 표시액 (wishlist.funded)</div>
+        </div>
+        <div class="audit-stat">
+          <div class="num">428,511원</div>
+          <div class="lbl">2026.12.10 운영 DB 참여 요청 기록 22건 · 고유 표시명 20개</div>
+        </div>
+        <div class="audit-stat">
+          <div class="num" style="color:var(--accent);">21,230원 차액</div>
+          <div class="lbl">5개 품목 순차액 (표시액이 더 많음 · 분리 보존)</div>
+        </div>
+        <div class="audit-stat">
+          <div class="num">11 / 20개</div>
+          <div class="lbl">표시액 기준 목표 도달 (55%)</div>
+        </div>
+      </div>
+      <p class="audit-note">
+        날짜 누락·빈 표시명·품목 연결 불가·품목명 중복 각 0건. <strong>실제 입금액과 차액 발생 원인은 확인되지 않음.</strong>
+      </p>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-      <strong>실시간 데모 대조:</strong> <span id="live-recon">일치</span>
-    </p>
-    <div class="audit-grid">
-      <div class="audit-stat">
-        <div class="num">449,741원</div>
-        <div class="lbl">실제 화면 표시(wishlist.funded)</div>
+
+    <div class="audit-panel sandbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span class="panel-tag live" style="margin-bottom:0;">현재 브라우저 가상 데이터 실시간 대조 · localStorage 전용</span>
+        <button class="btn-outline" id="btn-sim-gap" style="font-size:11px;padding:4px 10px;" onclick="simulateSyncGap()">테스트 삭제 불일치 재현</button>
       </div>
-      <div class="audit-stat">
-        <div class="num">428,511원</div>
-        <div class="lbl">실제 후원 기록(22건 · 고유 표시명 20개)</div>
-      </div>
-      <div class="audit-stat">
-        <div class="num" style="color:var(--accent);">21,230원 차액</div>
-        <div class="lbl">5개 품목 불일치 투명 보존</div>
-      </div>
-      <div class="audit-stat">
-        <div class="num">11 / 20개</div>
-        <div class="lbl">목표 도달 표시 (55%)</div>
-      </div>
+      <h3 style="font-size:14px;font-weight:800;margin-bottom:4px;">샌드박스 화면 표시액 vs 참여 요청 합계</h3>
+      <p style="font-size:12.5px;color:#334155;" id="live-recon">집계 계산 중...</p>
+      <p class="audit-note" style="margin-top:4px;">
+        ※ ‘테스트 삭제 불일치 재현’ 버튼을 누르면 마지막 참여 요청 행 1건이 삭제되면서 상단 합계·전체 카드·카테고리 카드·품목별 참여 건수·열려 있는 상세 화면·이 대조 영역이 함께 갱신됩니다.
+      </p>
     </div>
   </section>
 
   <div class="sticky-bottom">
-    <button onclick="openFundModal()">선물 참여하기 (2단계 시뮬레이션)</button>
+    <button id="btn-open-fund" onclick="openFundModal()">선물 참여하기 (5단계 가상 송금 시뮬레이션)</button>
   </div>
 
   <!-- ITEM DETAIL SHEET -->
@@ -363,47 +482,139 @@
     <div class="sheet" id="detail-sheet"></div>
   </div>
 
-  <!-- 2-STEP FUND MODAL -->
+  <!-- N02: 5-STEP VIRTUAL TRANSFER SIMULATION MODAL -->
   <div class="overlay" id="fund-overlay" onclick="if(event.target===this) closeFundModal()">
     <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 style="font-size:17px;font-weight:800;">선물 참여하기 (시뮬레이션)</h2>
-        <button class="btn-outline" onclick="closeFundModal()">닫기</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:16.5px;font-weight:800;">선물 참여 시뮬레이션</h2>
+        <button class="btn-outline" onclick="closeFundModal()">취소·닫기</button>
       </div>
-      <div class="modal-field">
-        <label>선물 선택</label>
-        <select id="f-gift" onchange="onGiftChange()"></select>
-        <div class="select-info" id="f-select-info"></div>
-        <div id="custom-gift-row" style="display:none;margin-top:8px;">
-          <input id="f-custom-name" placeholder="새로 제안할 선물 이름" style="margin-bottom:6px;" />
-          <input id="f-custom-price" type="number" placeholder="목표 금액(원)" step="1000" />
-        </div>
-      </div>
-      <div class="modal-field">
-        <label>표시명 (익명)</label>
-        <input id="f-name" value="참여자 H" />
-      </div>
-      <div class="modal-field">
-        <label>참여 금액 (원)</label>
-        <input id="f-amt" type="number" value="10000" step="1000" min="1000" />
-        <div class="quick-chips">
-          <button class="quick-chip" onclick="addAmt(10000)">+1만 원</button>
-          <button class="quick-chip" onclick="addAmt(20000)">+2만 원</button>
-          <button class="quick-chip" onclick="addAmt(50000)">+5만 원</button>
-          <button class="quick-chip" onclick="fillRemaining()">남은 금액 채우기</button>
-        </div>
-      </div>
-      <div class="modal-field">
-        <label>응원 메시지 (선택)</label>
-        <input id="f-msg" placeholder="예: 즐거운 여행 되세요!" />
-      </div>
-      <button class="btn-dark" style="width:100%;padding:12px;" onclick="showPayStep()">1단계: 참여 내용 확인 →</button>
 
-      <div class="pay-step" id="pay-step">
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.55;">
-          <strong>2단계 (예외 처리 안내):</strong> 실제 서비스에서는 송금 앱 이동 후 미복귀 이탈을 막기 위해 기록 시점을 제어했습니다. 공개 데모는 실제 계좌·송금 링크 없이 로컬 상태만 갱신합니다.
+      <div class="disclosure-banner">
+        실제 운영본에서는 개인 송금 링크와 계좌 정보를 사용했습니다. 공개 데모는 가상 데이터로 참여 절차만 재현하며 실제 송금은 발생하지 않습니다.
+      </div>
+
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-pill active" data-step="1">1.선물</div>
+        <div class="step-pill" data-step="2">2.입력</div>
+        <div class="step-pill" data-step="3">3.확인</div>
+        <div class="step-pill" data-step="4">4.송금선택</div>
+        <div class="step-pill" data-step="5">5.결과</div>
+      </div>
+
+      <!-- STEP 1: GIFT SELECTION -->
+      <div class="flow-step active" id="flow-step-1">
+        <div class="modal-field">
+          <label for="f-gift">참여할 선물 선택</label>
+          <select id="f-gift" onchange="onGiftChange()"></select>
+          <div class="select-info" id="f-select-info"></div>
+        </div>
+        <div id="custom-gift-row" style="display:none;">
+          <div class="modal-field">
+            <label for="f-custom-name">직접 제안할 선물 이름</label>
+            <input id="f-custom-name" placeholder="예: 휴대용 커피 드리퍼" />
+          </div>
+          <div class="modal-field">
+            <label for="f-custom-price">제안 선물 목표 금액 (원 · 1,000원 이상 정수)</label>
+            <input id="f-custom-price" type="number" placeholder="예: 45000" step="1000" min="1000" />
+          </div>
+        </div>
+        <div class="field-error" id="err-step-1"></div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="closeFundModal()">취소</button>
+          <button class="btn-dark" onclick="goStep2()">다음: 금액·정보 입력 →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: DONOR NAME, AMOUNT, MESSAGE -->
+      <div class="flow-step" id="flow-step-2">
+        <div id="step2-summary" style="font-size:12px;color:#475569;margin-bottom:10px;padding:7px 10px;background:#f8fafc;border-radius:7px;border:1px solid var(--border);"></div>
+        <div class="modal-field">
+          <label for="f-name">표시명 (가상 익명)</label>
+          <input id="f-name" placeholder="예: 참여자 H" value="참여자 H" />
+        </div>
+        <div class="modal-field">
+          <label for="f-amt">참여 금액 (원 · 최소 1,000원 이상 정수)</label>
+          <input id="f-amt" type="number" inputmode="numeric" placeholder="직접 입력 (예: 10000)" step="1000" min="1000" oninput="onAmountInput()" />
+          <div class="field-hint">단위 규칙: 1,000원 이상 정수 입력. 빈 값이나 잘못된 금액은 자동 확정하지 않고 중단합니다.</div>
+          <div class="quick-chips">
+            <button type="button" class="quick-chip" onclick="addAmt(10000)">+1만 원</button>
+            <button type="button" class="quick-chip" onclick="addAmt(20000)">+2만 원</button>
+            <button type="button" class="quick-chip" onclick="addAmt(50000)">+5만 원</button>
+            <button type="button" class="quick-chip" id="btn-fill-remaining" onclick="fillRemaining()">남은 금액 채우기</button>
+          </div>
+          <div class="field-info" id="info-overfund"></div>
+        </div>
+        <div class="modal-field">
+          <label for="f-msg">응원 메시지 (선택)</label>
+          <input id="f-msg" placeholder="예: 즐거운 여행 되세요!" />
+        </div>
+        <div class="field-error" id="err-step-2"></div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="setFlowStep(1)">← 이전</button>
+          <button class="btn-dark" onclick="goStep3()">다음: 입력 내용 확인 →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: REVIEW SUMMARY -->
+      <div class="flow-step" id="flow-step-3">
+        <div class="confirm-box" id="step3-confirm-box"></div>
+        <p style="font-size:11.5px;color:#475569;margin-top:9px;line-height:1.45;">
+          ※ 이 단계까지는 참여 건수가 증가하지 않습니다. 다음 단계에서 송금 방식을 선택하면 브라우저 가상 데이터에 <strong>참여 요청이 먼저 기록</strong>되며, 실제 송금은 발생하지 않습니다.
         </p>
-        <button class="btn-dark" style="width:100%;padding:12px;background:var(--accent-soft);" onclick="completeFund()">2단계: 시뮬레이션 참여 완료 ✓</button>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="setFlowStep(2)">← 수정하기</button>
+          <button class="btn-dark" onclick="setFlowStep(4)">다음: 송금 방법 선택 →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: TRANSFER METHOD SIMULATION -->
+      <div class="flow-step" id="flow-step-4">
+        <label class="inapp-toggle" for="sim-inapp">
+          <input type="checkbox" id="sim-inapp" style="margin-top:2px;width:auto;" />
+          <span>
+            <strong>📱 인앱 브라우저 환경 시뮬레이션</strong><br />
+            체크하면 토스 송금 대신 계좌 복사 안내로 대체하는 흐름을 체험합니다. (시뮬레이션 모드, 실제 브라우저 환경 판별 아님)
+          </span>
+        </label>
+
+        <div class="method-list">
+          <button type="button" class="method-btn" id="btn-method-copy" onclick="selectTransferMethod('copy')">
+            <div class="method-title">① 가상 계좌 복사</div>
+            <div class="method-desc">예시은행 000-0000-0000-00 · 예금주 홍길동(예시). 직접 누른 경우에만 예시 문자열을 복사하고 참여 요청을 기록합니다.</div>
+          </button>
+          <button type="button" class="method-btn" id="btn-method-toss" onclick="selectTransferMethod('toss')">
+            <div class="method-title">② 토스 송금 예시 (모의 화면)</div>
+            <div class="method-desc">실제 앱 호출 없이 가상 은행·계좌와 입력한 참여 금액이 미리 채워지는 흐름을 시뮬레이션합니다. (인앱 체크 시 계좌 복사 대체)</div>
+          </button>
+          <button type="button" class="method-btn" id="btn-method-kakao" onclick="selectTransferMethod('kakao')">
+            <div class="method-title">③ 카카오페이 송금 예시 (모의 화면)</div>
+            <div class="method-desc">미리 등록된 개인 송금 링크를 여는 기존 운영본 방식을 설명합니다. (금액 자동 입력 기능 미주장)</div>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-outline" onclick="setFlowStep(3)">← 이전</button>
+          <button class="btn-outline" onclick="closeFundModal()">취소</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: REQUEST RECORDED & SIMULATION RESULT -->
+      <div class="flow-step" id="flow-step-5">
+        <div class="result-badges">
+          <div class="status-card recorded">
+            <strong>참여 요청 기록 상태</strong><br />
+            브라우저 가상 데이터에 1건 기록 완료
+          </div>
+          <div class="status-card unverified">
+            <strong>실제 송금 · 입금 상태</strong><br />
+            미발생 (공개 시뮬레이션 · 실운영 입금 확인도 별도)
+          </div>
+        </div>
+        <div class="mock-screen" id="step5-mock-screen"></div>
+        <div class="btn-row">
+          <button class="btn-dark" onclick="closeFundModal()">닫고 화면 반영 확인하기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -411,34 +622,41 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'bday_funding_full_demo_v1';
+    const STORAGE_KEY = 'bday_funding_full_demo_v2';
+    const FAKE_BANK_LABEL = '예시은행 (실제 금융기관 아님)';
+    const FAKE_ACCOUNT_DISPLAY = '000-0000-0000-00';
+    const FAKE_HOLDER_DISPLAY = '홍길동(예시)';
+    const FAKE_ACCOUNT_COPY_TEXT = `${FAKE_BANK_LABEL} ${FAKE_ACCOUNT_DISPLAY} (${FAKE_HOLDER_DISPLAY})`;
+
     const CAT_LIST = [
       { key: 'travel', label: '여행 준비물', emoji: '✈️' },
       { key: 'tech', label: '작업 · 디지털', emoji: '💻' },
       { key: 'daily', label: '일상 · 취향', emoji: '☕' }
     ];
 
+    // Exact initial baseline preserved (Section 14):
+    // 목표액 473,000원 · 표시액 300,000원 · 참여 요청액 300,000원 · 9개 품목 · 고유 표시명 7개 · 목표 도달 2개 · 초기 차액 0원
     const INITIAL_DATA = {
       wishlist: [
-        { id: 1, cat: 'travel', name: '여행용 멀티 어댑터', price: 20000, funded: 40000, desc: '2만 원 상품에 2명이 각각 2만 원씩 후원해 달성률 200%(목표 대비 100% 초과)로 표시되는 예외 처리 예시' },
+        { id: 1, cat: 'travel', name: '여행용 멀티 어댑터', price: 20000, funded: 40000, desc: '목표 2만 원에 4만 원 기록 시 숫자 200%, 진행률 막대 최대 100%로 표시되는 예외 처리 예시' },
         { id: 2, cat: 'travel', name: '기내용 경량 백팩', price: 80000, funded: 60000, desc: '수납력이 좋은 28L 기내 반입용 백팩' },
         { id: 3, cat: 'travel', name: '초경량 목베개', price: 25000, funded: 0, desc: '장거리 비행용 컴팩트 목베개' },
         { id: 4, cat: 'tech', name: '휴대용 GaN 고속충전기', price: 40000, funded: 15000, desc: '노트북과 스마트폰 동시 충전용 65W 어댑터' },
-        { id: 5, cat: 'tech', name: '노이즈캔슬링 이어폰', price: 120000, funded: 120000, desc: '100% 달성 완료된 항목 (진행도 정렬 시 뒤로 배치)' },
+        { id: 5, cat: 'tech', name: '노이즈캔슬링 이어폰', price: 120000, funded: 120000, desc: '목표액에 정확히 도달한 항목 (정렬 시 후순위)' },
         { id: 6, cat: 'tech', name: '휴대용 SSD 1TB', price: 110000, funded: 30000, desc: '사진·영상 백업용 외장 SSD' },
         { id: 7, cat: 'daily', name: '드립 커피 선물 세트', price: 30000, funded: 25000, desc: '아침 루틴용 싱글 오리진 드립백 세트' },
         { id: 8, cat: 'daily', name: '여행용 압축 파우치', price: 30000, funded: 10000, desc: '의류 부피를 줄여주는 4종 파우치' },
         { id: 9, cat: 'daily', name: '독서용 웜톤 북라이트', price: 18000, funded: 0, desc: '야간 이동 중 눈부심 없는 클립 조명' }
       ],
       donations: [
-        { name: '참여자 A', gift: '여행용 멀티 어댑터', amount: 20000, msg: '유럽에서 꼭 잘 쓰길!' },
-        { name: '참여자 B', gift: '여행용 멀티 어댑터', amount: 20000, msg: '저도 보탭니다 (200% 달성!)' },
-        { name: '참여자 C', gift: '기내용 경량 백팩', amount: 60000, msg: '가볍게 다녀오세요' },
-        { name: '참여자 D', gift: '노이즈캔슬링 이어폰', amount: 120000, msg: '비행기 소음 차단 필수' },
-        { name: '참여자 E', gift: '드립 커피 선물 세트', amount: 25000, msg: '거의 다 모였네요' },
-        { name: '참여자 F', gift: '휴대용 GaN 고속충전기', amount: 15000, msg: '충전 중요하죠' },
-        { name: '참여자 A', gift: '휴대용 SSD 1TB', amount: 30000, msg: '사진 많이 찍어오세요' },
-        { name: '참여자 G', gift: '여행용 압축 파우치', amount: 10000, msg: '짐 싸기 화이팅' }
+        { name: '참여자 A', gift: '여행용 멀티 어댑터', amount: 20000, msg: '유럽에서 꼭 잘 쓰길!', method: '예시 기록' },
+        { name: '참여자 B', gift: '여행용 멀티 어댑터', amount: 20000, msg: '저도 보탭니다', method: '예시 기록' },
+        { name: '참여자 C', gift: '기내용 경량 백팩', amount: 60000, msg: '가볍게 다녀오세요', method: '예시 기록' },
+        { name: '참여자 D', gift: '노이즈캔슬링 이어폰', amount: 120000, msg: '비행기 소음 차단 필수', method: '예시 기록' },
+        { name: '참여자 E', gift: '드립 커피 선물 세트', amount: 25000, msg: '거의 다 모였네요', method: '예시 기록' },
+        { name: '참여자 F', gift: '휴대용 GaN 고속충전기', amount: 15000, msg: '충전 중요하죠', method: '예시 기록' },
+        { name: '참여자 A', gift: '휴대용 SSD 1TB', amount: 30000, msg: '사진 많이 찍어오세요', method: '예시 기록' },
+        { name: '참여자 G', gift: '여행용 압축 파우치', amount: 10000, msg: '짐 싸기 화이팅', method: '예시 기록' }
       ]
     };
 
@@ -448,6 +666,12 @@
     let feedExpanded = false;
     let adminMode = false;
     let editingDetailIdx = null;
+    let openDetailIdx = null;
+
+    // 5-step modal state (N02)
+    let flowStep = 1;
+    let pendingDraft = null;
+    let currentFlowCommitted = false;
 
     function loadData() {
       try {
@@ -458,32 +682,109 @@
       }
     }
     function saveData() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; }
+      catch { return false; }
     }
     function resetDemo() {
       data = structuredClone(INITIAL_DATA);
+      openDetailIdx = null;
+      editingDetailIdx = null;
+      closeDetail();
+      closeFundModal();
       saveData();
       renderAll();
       showToast('예시 데이터로 초기화했습니다.');
     }
 
     const fmt = n => Number(n || 0).toLocaleString('ko-KR');
-    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    // Authentic fundingScore() from 02_진행률.js.txt
-    function fundingScore(item) {
+    function safeCopyExample(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+          return;
+        }
+      } catch {}
+      fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
+    }
+
+    // M09: Strict raw-value status judgment separated from display percentage
+    function getFundingStatus(item) {
+      const price = Number(item && item.price || 0);
+      const funded = Number(item && item.funded || 0);
+      const rawRatio = price > 0 ? funded / price : 0;
+      const isAchieved = price > 0 && funded >= price;
+      const isExceeded = price > 0 && funded > price;
+      const isAlmost = price > 0 && funded < price && rawRatio >= 0.7;
+      const remaining = Math.max(0, price - funded);
+      const barW = price > 0 ? Math.min(100, Math.max(0, rawRatio * 100)) : 0;
+
+      let displayPct;
+      if (price <= 0 || funded <= 0) {
+        displayPct = '0%';
+      } else if (funded < price) {
+        const rawPct = rawRatio * 100;
+        // Prevent misleading 100% display for unachieved items like 299,000 / 300,000
+        if (Math.round(rawPct) >= 100) {
+          displayPct = (Math.floor(rawPct * 10) / 10).toFixed(1) + '%';
+        } else {
+          displayPct = Math.round(rawPct) + '%';
+        }
+      } else {
+        displayPct = Math.round(rawRatio * 100) + '%';
+      }
+
+      const barClass = (isAchieved || rawRatio >= 0.8) ? 'high' : (rawRatio >= 0.3 ? 'mid' : 'low');
+      return { price, funded, rawRatio, isAchieved, isExceeded, isAlmost, remaining, barW, displayPct, barClass };
+    }
+
+    // Historical production score (kept for reference comparison)
+    function fundingScoreLegacy(item) {
       if (!item.price || item.price <= 0) return 5000000;
       const pct = item.funded / item.price;
       if (pct >= 1) return 4000000 + item.price;
       if (pct >= 0.7) return 1000000 + (item.price - item.funded);
       if (pct > 0) return 2000000 + item.price;
       return 3000000 + item.price;
+    }
+
+    // N05: Public demo enhancement: tier-first comparison immune to high-price overflow
+    function getSortKey(item) {
+      const price = Number(item && item.price || 0);
+      const funded = Number(item && item.funded || 0);
+      if (!price || price <= 0) return [4, 0];
+      const rawRatio = funded / price;
+      if (funded >= price) return [3, price];
+      if (rawRatio >= 0.7) return [0, price - funded];
+      if (funded > 0) return [1, price];
+      return [2, price];
+    }
+    function compareFundingPriority(a, b) {
+      const [ta, sa] = getSortKey(a);
+      const [tb, sb] = getSortKey(b);
+      if (ta !== tb) return ta - tb;
+      if (sa !== sb) return sa - sb;
+      return (a.id || 0) - (b.id || 0);
     }
 
     function setSort(mode) {
@@ -508,44 +809,42 @@
     }
 
     function renderHero() {
-      const tp = data.wishlist.reduce((s, w) => s + (w.price || 0), 0);
-      const tf = data.wishlist.reduce((s, w) => s + (w.funded || 0), 0);
-      const pct = tp > 0 ? Math.min(100, Math.round(tf / tp * 100)) : 0;
+      const tp = data.wishlist.reduce((s, w) => s + Number(w.price || 0), 0);
+      const tf = data.wishlist.reduce((s, w) => s + Number(w.funded || 0), 0);
+      const pct = tp > 0 ? Math.min(100, (tf / tp) * 100) : 0;
+      const doneCnt = data.wishlist.filter(w => getFundingStatus(w).isAchieved).length;
       document.getElementById('hero-funded').textContent = fmt(tf) + '원';
       document.getElementById('hero-total').textContent = fmt(tp) + '원';
       document.getElementById('hero-bar-fill').style.width = pct + '%';
       document.getElementById('hero-donors').textContent = new Set(data.donations.map(d => d.name)).size;
       document.getElementById('hero-items').textContent = data.wishlist.length;
-      document.getElementById('hero-done').textContent = data.wishlist.filter(w => w.funded >= w.price && w.price > 0).length;
+      document.getElementById('hero-done').textContent = doneCnt;
 
-      // Live reconciliation check
-      const donSum = data.donations.reduce((s, d) => s + (d.amount || 0), 0);
+      const donSum = data.donations.reduce((s, d) => s + Number(d.amount || 0), 0);
       const diff = tf - donSum;
       document.getElementById('live-recon').innerHTML = diff === 0
-        ? `wishlist 합계(<strong>${fmt(tf)}원</strong>) = donations 합계(<strong>${fmt(donSum)}원</strong>) · 차액 0원`
-        : `<span style="color:var(--accent);font-weight:700;">불일치 탐지!</span> wishlist(${fmt(tf)}원) − donations(${fmt(donSum)}원) = <strong>${fmt(diff)}원 차액</strong>`;
+        ? `화면 표시액 합계(<strong>${fmt(tf)}원</strong>) = 참여 요청 합계(<strong>${fmt(donSum)}원</strong> · ${data.donations.length}건) · 차액 <strong>0원</strong>`
+        : `<span style="color:var(--accent);font-weight:800;">불일치 탐지</span> · 화면 표시액(<strong>${fmt(tf)}원</strong>) − 참여 요청(<strong>${fmt(donSum)}원</strong> · ${data.donations.length}건) = <strong>${fmt(diff)}원 차액</strong>`;
     }
 
     function buildCard(item, idx) {
-      const pct = item.price > 0 ? Math.round(item.funded / item.price * 100) : 0;
-      const barW = Math.min(100, pct);
+      const st = getFundingStatus(item);
       const contribs = data.donations.filter(d => d.gift === item.name);
-      const bc = pct >= 80 ? 'high' : (pct >= 30 ? 'mid' : 'low');
       let badge = '';
-      if (pct > 100) badge = `<span class="badge badge-over">달성률 ${pct}%</span>`;
-      else if (pct === 100) badge = `<span class="badge badge-done">달성!</span>`;
-      else if (pct >= 70) badge = `<span class="badge badge-almost">거의!</span>`;
+      if (st.isExceeded) badge = `<span class="badge badge-over">목표 초과</span>`;
+      else if (st.isAchieved) badge = `<span class="badge badge-done">목표 달성</span>`;
+      else if (st.isAlmost) badge = `<span class="badge badge-almost">임박 70%+</span>`;
       else if (contribs.length >= 2) badge = `<span class="badge badge-hot">🔥</span>`;
 
       return `
-        <div class="h-card" onclick="openDetail(${idx})">
+        <div class="h-card" data-item-id="${item.id}" data-item-name="${esc(item.name)}" onclick="openDetail(${idx})">
           ${badge}
           <div class="h-name">${esc(item.name)}</div>
           <div>
-            <div class="h-price">${fmt(item.price)}원</div>
-            <div class="h-bar"><div class="h-bar-fill ${bc}" style="width:${barW}%"></div></div>
-            <div class="h-pct">${pct > 0 ? `${fmt(item.funded)}원 · ${pct}%` : '아직 후원 전'}</div>
-            ${contribs.length ? `<div class="h-contribs">${contribs.length}건 참여</div>` : ''}
+            <div class="h-price">${fmt(st.price)}원</div>
+            <div class="h-bar"><div class="h-bar-fill ${st.barClass}" style="width:${st.barW}%"></div></div>
+            <div class="h-pct">${st.funded > 0 ? `${fmt(st.funded)}원 · ${st.displayPct}` : '아직 참여 전'}</div>
+            <div class="h-contribs">${contribs.length}건 참여</div>
           </div>
         </div>`;
     }
@@ -554,10 +853,14 @@
       const rev = [...data.donations].reverse();
       const shown = feedExpanded ? rev : rev.slice(0, 4);
       document.getElementById('feed-toggle-btn').textContent = feedExpanded ? '접기' : `전체 보기 (${rev.length}건)`;
+      if (!rev.length) {
+        document.getElementById('feed-list').innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:10px 0;">참여 요청 기록이 없습니다.</div>`;
+        return;
+      }
       document.getElementById('feed-list').innerHTML = shown.map(d => `
         <div class="feed-item">
           <div class="feed-top">
-            <span class="feed-name">${esc(d.name)}</span>
+            <span class="feed-name">${esc(d.name)}${d.method ? `<span class="feed-tag">${esc(d.method)}</span>` : ''}</span>
             <span class="feed-amount">${fmt(d.amount)}원</span>
           </div>
           <div class="feed-gift">${esc(d.gift)}</div>
@@ -573,7 +876,7 @@
         (grouped[item.cat] || grouped.daily).push({ item, idx });
       });
       if (sortMode === 'score') {
-        Object.values(grouped).forEach(arr => arr.sort((a, b) => fundingScore(a.item) - fundingScore(b.item)));
+        Object.values(grouped).forEach(arr => arr.sort((a, b) => compareFundingPriority(a.item, b.item)));
       }
       document.getElementById('cat-strips').innerHTML = CAT_LIST.filter(c => grouped[c.key].length).map(c => {
         const list = grouped[c.key];
@@ -588,52 +891,64 @@
       }).join('');
 
       const allList = data.wishlist.map((item, idx) => ({ item, idx }));
-      if (sortMode === 'score') allList.sort((a, b) => fundingScore(a.item) - fundingScore(b.item));
+      if (sortMode === 'score') allList.sort((a, b) => compareFundingPriority(a.item, b.item));
       document.getElementById('all-grid').innerHTML = allList.map(o => buildCard(o.item, o.idx)).join('');
 
       renderHero();
       renderFeed();
+
+      // M11: refresh open detail modal if one is currently open
+      if (openDetailIdx !== null && data.wishlist[openDetailIdx]) {
+        renderDetail(openDetailIdx);
+      }
     }
 
     // Detail Sheet
     function openDetail(idx) {
+      openDetailIdx = idx;
       editingDetailIdx = null;
       renderDetail(idx);
       document.getElementById('detail-overlay').classList.add('open');
     }
-    function closeDetail() { document.getElementById('detail-overlay').classList.remove('open'); }
+    function closeDetail() {
+      openDetailIdx = null;
+      editingDetailIdx = null;
+      document.getElementById('detail-overlay').classList.remove('open');
+    }
     function renderDetail(idx) {
       const item = data.wishlist[idx];
       if (!item) return;
-      const pct = item.price > 0 ? Math.round(item.funded / item.price * 100) : 0;
+      const st = getFundingStatus(item);
       const contribs = data.donations.filter(d => d.gift === item.name);
 
       if (editingDetailIdx === idx) {
         document.getElementById('detail-sheet').innerHTML = `
-          <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">선물 수정 (관리자)</h3>
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">선물 수정 (데모 관리자)</h3>
           <div class="modal-field"><label>이름</label><input id="det-name" value="${esc(item.name)}" /></div>
-          <div class="modal-field"><label>목표 금액</label><input id="det-price" type="number" value="${item.price}" /></div>
+          <div class="modal-field"><label>목표 금액 (원)</label><input id="det-price" type="number" value="${item.price}" /></div>
           <div class="modal-field"><label>설명</label><input id="det-desc" value="${esc(item.desc)}" /></div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-outline" style="flex:1;" onclick="editingDetailIdx=null;renderDetail(${idx})">취소</button>
-            <button class="btn-dark" style="flex:1;" onclick="saveDetailEdit(${idx})">저장</button>
+          <div class="btn-row">
+            <button class="btn-outline" onclick="editingDetailIdx=null;renderDetail(${idx})">취소</button>
+            <button class="btn-dark" onclick="saveDetailEdit(${idx})">저장</button>
           </div>`;
         return;
       }
 
+      const statusLabel = st.isExceeded ? '목표 초과' : (st.isAchieved ? '목표 달성' : (st.isAlmost ? '임박 70%+' : '진행 중'));
+      const statusColor = st.isExceeded ? '#92400e' : (st.isAchieved ? 'var(--green)' : 'var(--accent)');
       document.getElementById('detail-sheet').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
           <h3 style="font-size:18px;font-weight:800;">${esc(item.name)}</h3>
-          <span style="font-size:12px;font-weight:800;color:${pct > 100 ? '#b45309' : 'var(--accent)'};">${pct}%</span>
+          <span style="font-size:12.5px;font-weight:800;color:${statusColor};white-space:nowrap;">${statusLabel} · ${st.displayPct}</span>
         </div>
         <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">${esc(item.desc)}</p>
-        <div style="font-size:15px;font-weight:800;margin-bottom:8px;">${fmt(item.funded)}원 / 목표 ${fmt(item.price)}원</div>
-        <div class="h-bar" style="height:6px;margin-bottom:12px;"><div class="h-bar-fill ${pct >= 80 ? 'high' : 'mid'}" style="width:${Math.min(100, pct)}%"></div></div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">참여 내역 (${contribs.length}건)</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:8px;">${fmt(st.funded)}원 / 목표 ${fmt(st.price)}원</div>
+        <div class="h-bar" style="height:6px;margin-bottom:12px;"><div class="h-bar-fill ${st.barClass}" style="width:${st.barW}%"></div></div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;" id="detail-contribs-head">참여 요청 내역 (${contribs.length}건)</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
-          ${contribs.length ? contribs.map(c => `<span style="font-size:11.5px;background:var(--card-bg);border:1px solid var(--border);padding:3px 9px;border-radius:999px;">${esc(c.name)} · ${fmt(c.amount)}원</span>`).join('') : '<span style="font-size:12px;color:var(--muted);">아직 참여 내역이 없습니다.</span>'}
+          ${contribs.length ? contribs.map(c => `<span style="font-size:11.5px;background:var(--card-bg);border:1px solid var(--border);padding:3px 9px;border-radius:999px;">${esc(c.name)} · ${fmt(c.amount)}원</span>`).join('') : '<span style="font-size:12px;color:var(--muted);">아직 참여 요청 내역이 없습니다.</span>'}
         </div>
-        <button class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px;" onclick="closeDetail();openFundModal('${esc(item.name)}')">이 선물에 참여하기</button>
+        <button class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px;" onclick="closeDetail();openFundModal('${esc(item.name).replace(/'/g, "\\'")}')">이 선물에 참여하기</button>
         <button class="btn-outline" style="width:100%;padding:10px;" onclick="closeDetail()">닫기</button>
         <div class="detail-admin">
           <button class="btn-outline" style="flex:1;" onclick="editingDetailIdx=${idx};renderDetail(${idx})">수정</button>
@@ -643,16 +958,18 @@
     function saveDetailEdit(idx) {
       const oldName = data.wishlist[idx].name;
       const newName = document.getElementById('det-name').value.trim();
-      const newPrice = Number(document.getElementById('det-price').value) || data.wishlist[idx].price;
+      const newPrice = Number(document.getElementById('det-price').value);
       const newDesc = document.getElementById('det-desc').value.trim();
-      if (!newName) return;
+      if (!newName || !Number.isInteger(newPrice) || newPrice < 1000) {
+        showToast('선물 이름과 1,000원 이상의 정수 목표 금액을 입력하세요.');
+        return;
+      }
       data.wishlist[idx].name = newName;
       data.wishlist[idx].price = newPrice;
       data.wishlist[idx].desc = newDesc;
       data.donations.forEach(d => { if (d.gift === oldName) d.gift = newName; });
       editingDetailIdx = null;
       saveData();
-      renderDetail(idx);
       renderAll();
     }
     function adminDeleteItem(idx) {
@@ -664,10 +981,14 @@
     }
     function adminAddItem() {
       const name = document.getElementById('adm-name').value.trim();
-      const price = Number(document.getElementById('adm-price').value);
+      const rawPrice = document.getElementById('adm-price').value.trim();
+      const price = Number(rawPrice);
       const cat = document.getElementById('adm-cat').value;
       const desc = document.getElementById('adm-desc').value.trim() || '관리자 추가 예시 항목';
-      if (!name || !price || price <= 0) { showToast('선물 이름과 목표 금액을 입력하세요.'); return; }
+      if (!name || !rawPrice || !Number.isInteger(price) || price < 1000) {
+        showToast('선물 이름과 1,000원 이상의 정수 목표 금액을 입력하세요.');
+        return;
+      }
       data.wishlist.push({ id: Date.now(), cat, name, price, funded: 0, desc });
       document.getElementById('adm-name').value = '';
       document.getElementById('adm-price').value = '';
@@ -677,85 +998,328 @@
       showToast('새 선물을 등록했습니다.');
     }
 
-    // 2-Step Funding Modal
+    // N02: 5-STEP VIRTUAL TRANSFER SIMULATION MODAL
+    function clearFlowErrors() {
+      ['err-step-1', 'err-step-2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.remove('show'); el.textContent = ''; }
+      });
+    }
+    function showFlowError(stepId, msg) {
+      const el = document.getElementById(stepId);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    function setFlowStep(step) {
+      flowStep = step;
+      document.querySelectorAll('.flow-step').forEach(el => el.classList.remove('active'));
+      const active = document.getElementById(`flow-step-${step}`);
+      if (active) active.classList.add('active');
+      document.querySelectorAll('#step-indicator .step-pill').forEach(p => {
+        const s = Number(p.dataset.step);
+        p.classList.toggle('active', s === step);
+        p.classList.toggle('done', s < step);
+      });
+      if (step === 4) {
+        setMethodButtonsDisabled(currentFlowCommitted);
+      }
+    }
+    function setMethodButtonsDisabled(disabled) {
+      ['btn-method-copy', 'btn-method-toss', 'btn-method-kakao'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = disabled;
+      });
+    }
+
     function openFundModal(preselectName) {
+      clearFlowErrors();
+      pendingDraft = null;
+      currentFlowCommitted = false;
       const sel = document.getElementById('f-gift');
-      sel.innerHTML = data.wishlist.map(w => `<option value="${esc(w.name)}">${esc(w.name)} (${fmt(w.funded)}/${fmt(w.price)}원)</option>`).join('') +
-        `<option value="__custom__">+ 직접 선물 제안하기</option>`;
+      sel.innerHTML = data.wishlist.map(w => {
+        const st = getFundingStatus(w);
+        const tag = st.isExceeded ? ' [목표 초과]' : (st.isAchieved ? ' [목표 달성]' : '');
+        return `<option value="${esc(w.name)}">${esc(w.name)} (${fmt(st.funded)}/${fmt(st.price)}원 · ${st.displayPct})${tag}</option>`;
+      }).join('') + `<option value="__custom__">✎ 새 선물 직접 제안하기</option>`;
       if (preselectName) sel.value = preselectName;
-      document.getElementById('pay-step').classList.remove('show');
+      document.getElementById('f-custom-name').value = '';
+      document.getElementById('f-custom-price').value = '';
+      document.getElementById('f-amt').value = '';
+      document.getElementById('f-msg').value = '';
+      document.getElementById('sim-inapp').checked = false;
+      document.getElementById('info-overfund').classList.remove('show');
       onGiftChange();
+      setFlowStep(1);
       document.getElementById('fund-overlay').classList.add('open');
     }
-    function closeFundModal() { document.getElementById('fund-overlay').classList.remove('open'); }
+    function closeFundModal() {
+      pendingDraft = null;
+      currentFlowCommitted = false;
+      document.getElementById('fund-overlay').classList.remove('open');
+    }
     function onGiftChange() {
+      clearFlowErrors();
       const val = document.getElementById('f-gift').value;
       const custom = document.getElementById('custom-gift-row');
       const info = document.getElementById('f-select-info');
+      const fillBtn = document.getElementById('btn-fill-remaining');
       if (val === '__custom__') {
         custom.style.display = 'block';
         info.classList.remove('show');
+        if (fillBtn) {
+          fillBtn.disabled = true;
+          fillBtn.textContent = '남은 금액 채우기 (기존 선물 전용)';
+        }
         return;
       }
       custom.style.display = 'none';
       const item = data.wishlist.find(w => w.name === val);
       if (!item) return;
-      const pct = Math.round(item.funded / item.price * 100);
-      const rem = Math.max(0, item.price - item.funded);
+      const st = getFundingStatus(item);
       info.classList.add('show');
       info.innerHTML = `
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;">
-          <span>현재 ${fmt(item.funded)}원 모금 (${pct}%)</span>
-          <span>${rem > 0 ? `남은 금액 ${fmt(rem)}원` : '목표 달성 (초과 참여 가능)'}</span>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
+          <span>현재 ${fmt(st.funded)}원 / ${fmt(st.price)}원 (${st.displayPct})</span>
+          <span>${st.remaining > 0 ? `남은 금액 ${fmt(st.remaining)}원` : (st.isExceeded ? '목표 초과 달성 (직접 입력 가능)' : '목표 달성 (초과 참여 시 직접 입력)')}</span>
         </div>
-        <div class="h-bar"><div class="h-bar-fill ${pct >= 80 ? 'high' : 'mid'}" style="width:${Math.min(100, pct)}%"></div></div>`;
+        <div class="h-bar"><div class="h-bar-fill ${st.barClass}" style="width:${st.barW}%"></div></div>`;
+
+      // M10: Disable fill remaining when remaining <= 0
+      if (fillBtn) {
+        if (st.remaining <= 0) {
+          fillBtn.disabled = true;
+          fillBtn.textContent = '목표 달성됨 (초과 참여 시 직접 입력)';
+        } else {
+          fillBtn.disabled = false;
+          fillBtn.textContent = `남은 금액 채우기 (${fmt(st.remaining)}원)`;
+        }
+      }
     }
     function addAmt(v) {
       const el = document.getElementById('f-amt');
-      el.value = (Number(el.value) || 0) + v;
+      const cur = parseInt(el.value, 10);
+      el.value = (Number.isFinite(cur) && cur > 0 ? cur : 0) + v;
+      onAmountInput();
     }
     function fillRemaining() {
       const val = document.getElementById('f-gift').value;
       const item = data.wishlist.find(w => w.name === val);
       if (!item) return;
-      const rem = Math.max(1000, item.price - item.funded);
-      document.getElementById('f-amt').value = rem;
+      const st = getFundingStatus(item);
+      if (st.remaining <= 0) return; // M10: never fill 1,000 KRW on achieved item
+      document.getElementById('f-amt').value = st.remaining;
+      onAmountInput();
     }
-    function showPayStep() { document.getElementById('pay-step').classList.add('show'); }
-    function completeFund() {
-      const sel = document.getElementById('f-gift').value;
-      const name = document.getElementById('f-name').value.trim() || '익명 참여자';
-      const amt = Math.max(1000, Number(document.getElementById('f-amt').value) || 10000);
-      const msg = document.getElementById('f-msg').value.trim();
-      let giftName = sel;
+    function onAmountInput() {
+      const infoEl = document.getElementById('info-overfund');
+      const val = document.getElementById('f-gift').value;
+      const raw = document.getElementById('f-amt').value.trim();
+      const amt = Number(raw);
+      if (!raw || !Number.isInteger(amt) || amt < 1000) {
+        infoEl.classList.remove('show');
+        return;
+      }
+      if (val !== '__custom__') {
+        const item = data.wishlist.find(w => w.name === val);
+        if (item) {
+          const st = getFundingStatus(item);
+          if (st.funded + amt > st.price) {
+            const afterRatio = Math.round(((st.funded + amt) / st.price) * 100);
+            infoEl.textContent = `안내: 이 금액으로 참여하면 목표액을 초과합니다 (예상 달성률 ${afterRatio}%, 막대는 최대 100% 표시).`;
+            infoEl.classList.add('show');
+            return;
+          }
+        }
+      }
+      infoEl.classList.remove('show');
+    }
 
-      if (sel === '__custom__') {
+    function goStep2() {
+      clearFlowErrors();
+      const val = document.getElementById('f-gift').value;
+      if (val === '__custom__') {
         const cn = document.getElementById('f-custom-name').value.trim();
-        const cp = Math.max(1000, Number(document.getElementById('f-custom-price').value) || amt);
-        if (!cn) { showToast('제안할 선물 이름을 입력하세요.'); return; }
-        giftName = cn;
-        data.wishlist.push({ id: Date.now(), cat: 'daily', name: cn, price: cp, funded: amt, desc: '참여자 직접 제안 항목' });
+        const cpRaw = document.getElementById('f-custom-price').value.trim();
+        const cp = Number(cpRaw);
+        if (!cn) { showFlowError('err-step-1', '새로 제안할 선물 이름을 입력해 주세요.'); return; }
+        if (!cpRaw || !Number.isInteger(cp) || cp < 1000) {
+          showFlowError('err-step-1', '목표 금액은 1,000원 이상의 정수로 입력해 주세요.');
+          return;
+        }
+        document.getElementById('step2-summary').textContent = `선택 선물: [직접 제안] ${cn} (목표 ${fmt(cp)}원)`;
       } else {
-        const item = data.wishlist.find(w => w.name === sel);
-        if (item) item.funded += amt;
+        const item = data.wishlist.find(w => w.name === val);
+        if (!item) { showFlowError('err-step-1', '선물을 선택해 주세요.'); return; }
+        const st = getFundingStatus(item);
+        document.getElementById('step2-summary').textContent = `선택 선물: ${item.name} (${fmt(st.funded)}원 / ${fmt(st.price)}원 · ${st.displayPct})`;
+      }
+      onGiftChange();
+      onAmountInput();
+      setFlowStep(2);
+    }
+
+    function goStep3() {
+      clearFlowErrors();
+      const sel = document.getElementById('f-gift').value;
+      const name = document.getElementById('f-name').value.trim();
+      const rawAmt = document.getElementById('f-amt').value.trim();
+      const msg = document.getElementById('f-msg').value.trim();
+
+      if (!name) {
+        showFlowError('err-step-2', '가상 표시명을 입력해 주세요.');
+        return;
+      }
+      // M10: Strictly reject empty, non-numeric, < 1000, or non-integer amounts (never default to 10,000!)
+      if (!rawAmt || !/^\d+$/.test(rawAmt)) {
+        showFlowError('err-step-2', '참여 금액을 숫자로 입력해 주세요. (최소 1,000원 이상 정수 · 빈 값 자동 확정 불가)');
+        return;
+      }
+      const amt = Number(rawAmt);
+      if (!Number.isSafeInteger(amt) || amt < 1000) {
+        showFlowError('err-step-2', '참여 금액은 1,000원 이상의 정수로 입력해 주세요.');
+        return;
       }
 
-      data.donations.push({ name, gift: giftName, amount: amt, msg });
-      saveData();
-      closeFundModal();
-      renderAll();
-      showToast(`${name}님의 ${fmt(amt)}원 시뮬레이션 참여가 반영됐습니다!`);
+      let isCustom = false;
+      let giftName = sel;
+      let customPrice = 0;
+      if (sel === '__custom__') {
+        isCustom = true;
+        giftName = document.getElementById('f-custom-name').value.trim();
+        customPrice = Number(document.getElementById('f-custom-price').value.trim());
+        if (!giftName || !Number.isInteger(customPrice) || customPrice < 1000) {
+          showFlowError('err-step-2', '제안 선물 정보가 올바르지 않습니다. 이전 단계에서 다시 확인해 주세요.');
+          return;
+        }
+      }
+
+      pendingDraft = { isCustom, giftName, customPrice, name, amount: amt, msg };
+      document.getElementById('step3-confirm-box').innerHTML = `
+        <div class="confirm-row"><span>선물 항목</span><strong>${esc(giftName)}${isCustom ? ' (직접 제안)' : ''}</strong></div>
+        ${isCustom ? `<div class="confirm-row"><span>목표 금액</span><strong>${fmt(customPrice)}원</strong></div>` : ''}
+        <div class="confirm-row"><span>표시명</span><strong>${esc(name)}</strong></div>
+        <div class="confirm-row"><span>참여 금액</span><strong style="color:var(--accent);">${fmt(amt)}원</strong></div>
+        <div class="confirm-row"><span>응원 메시지</span><span>${msg ? esc(msg) : '(없음)'}</span></div>
+      `;
+      setFlowStep(3);
     }
 
-    function simulateSyncGap() {
-      // Demonstrates how deleting a test donation without recalculating wishlist.funded produces an audit diff
-      if (!data.donations.length) return;
-      data.donations.pop();
+    function commitVirtualRequestOnce(methodLabel) {
+      if (currentFlowCommitted || !pendingDraft) return false;
+      currentFlowCommitted = true;
+      setMethodButtonsDisabled(true);
+
+      const d = pendingDraft;
+      if (d.isCustom) {
+        data.wishlist.push({
+          id: Date.now(),
+          cat: 'daily',
+          name: d.giftName,
+          price: d.customPrice,
+          funded: d.amount,
+          desc: '참여자 직접 제안 항목 (초기 누적액으로 등록)'
+        });
+      } else {
+        const item = data.wishlist.find(w => w.name === d.giftName);
+        if (item) item.funded += d.amount;
+      }
+      data.donations.push({
+        name: d.name,
+        gift: d.giftName,
+        amount: d.amount,
+        msg: d.msg,
+        method: methodLabel
+      });
       saveData();
-      renderHero();
-      renderFeed();
-      showToast('테스트 행 불일치 시뮬레이션: 실시간 대조 패널에서 차액을 확인하세요.');
+      renderAll();
+      return true;
     }
+
+    function selectTransferMethod(method) {
+      if (!pendingDraft || currentFlowCommitted) return;
+      const inApp = document.getElementById('sim-inapp').checked;
+      const d = pendingDraft;
+      let label = '';
+      let mockHtml = '';
+
+      if (method === 'copy') {
+        label = '가상 계좌 복사';
+        safeCopyExample(FAKE_ACCOUNT_COPY_TEXT);
+        if (!commitVirtualRequestOnce(label)) return;
+        mockHtml = `
+          <span class="mock-tag">모의 결과 · 가상 계좌 복사</span>
+          <p style="margin-bottom:6px;"><strong>예시 계좌 문자열을 클립보드에 복사했습니다.</strong> (직접 클릭 시에만 실행)</p>
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:9px 11px;font-family:monospace;font-size:12px;margin-bottom:6px;">
+            ${FAKE_BANK_LABEL}<br />계좌: ${FAKE_ACCOUNT_DISPLAY}<br />예금주: ${FAKE_HOLDER_DISPLAY}<br />참여 금액(참고): ${fmt(d.amount)}원
+          </div>
+          <p style="font-size:11.5px;color:#475569;">※ 실제 서비스에서는 은행 앱에 계좌와 금액을 붙여 넣어 송금하며, 실제 입금 확인은 별도 절차로 진행합니다.</p>`;
+        showToast('가상 계좌 복사 및 참여 요청 기록 완료');
+      } else if (method === 'toss') {
+        if (inApp) {
+          label = '인앱 대체(계좌 복사)';
+          safeCopyExample(FAKE_ACCOUNT_COPY_TEXT);
+          if (!commitVirtualRequestOnce(label)) return;
+          mockHtml = `
+            <span class="mock-tag" style="background:#b45309;">모의 결과 · 인앱 브라우저 대체 경로</span>
+            <p style="margin-bottom:6px;"><strong>인앱 브라우저 환경(시뮬레이션)에서는 토스 앱 호출이 실패할 수 있어 가상 계좌 복사로 대체했습니다.</strong></p>
+            <div style="background:#fff;border:1px solid #fcd34d;border-radius:7px;padding:9px 11px;font-family:monospace;font-size:12px;margin-bottom:6px;">
+              복사된 예시: ${FAKE_ACCOUNT_COPY_TEXT}<br />전달하려던 금액: ${fmt(d.amount)}원
+            </div>
+            <p style="font-size:11.5px;color:#475569;">※ 시뮬레이션 체크박스 기반 체험이며 실제 브라우저 환경을 판별하지 않습니다.</p>`;
+          showToast('인앱 시뮬레이션: 토스 대신 가상 계좌 복사');
+        } else {
+          label = '토스 예시(모의)';
+          if (!commitVirtualRequestOnce(label)) return;
+          mockHtml = `
+            <span class="mock-tag" style="background:#1e40af;">모의 결과 · 토스 송금 사전 입력 화면 (독립 시뮬레이션)</span>
+            <p style="margin-bottom:6px;">운영본과 동일하게 <strong>수취 은행 · 가상 계좌 · 참여 금액</strong>이 미리 채워진 상태를 재현합니다. (실제 토스 앱 미호출)</p>
+            <div style="background:#fff;border:1px solid #93c5fd;border-radius:7px;padding:9px 11px;font-size:12.5px;margin-bottom:6px;">
+              <div>수취 은행: <strong>${FAKE_BANK_LABEL}</strong></div>
+              <div>수취 계좌: <strong>${FAKE_ACCOUNT_DISPLAY}</strong></div>
+              <div>사전 입력 금액: <strong style="color:#1e40af;">${fmt(d.amount)}원</strong></div>
+            </div>
+            <p style="font-size:11.5px;color:#475569;">※ 송금 앱 이동 전에 브라우저 가상 참여 요청을 먼저 기록했습니다.</p>`;
+          showToast('토스 사전 입력 모의 화면 · 요청 기록 완료');
+        }
+      } else if (method === 'kakao') {
+        label = '카카오페이 예시(모의)';
+        if (!commitVirtualRequestOnce(label)) return;
+        mockHtml = `
+          <span class="mock-tag" style="background:#854d0e;">모의 결과 · 카카오페이 개인 송금 링크 방식 (독립 시뮬레이션)</span>
+          <p style="margin-bottom:6px;">운영본에서는 미리 등록한 <strong>개인 송금 링크</strong>를 새 창으로 열도록 연결했습니다. (실제 외부 링크 미호출)</p>
+          <div style="background:#fff;border:1px solid #fde047;border-radius:7px;padding:9px 11px;font-size:12.5px;margin-bottom:6px;">
+            <div>가상 링크: <code>https://example.invalid/personal-pay-demo</code></div>
+            <div>참여 요청 기록 금액: <strong>${fmt(d.amount)}원</strong> (별도 수동 입력 안내)</div>
+          </div>
+          <p style="font-size:11.5px;color:#475569;">※ 기존 운영본에서 카카오페이에 사용자 입력 금액을 자동 전달한 근거는 없으므로, 이 모의 화면에서도 금액 자동 입력을 재현하지 않습니다.</p>`;
+        showToast('카카오페이 개인 링크 모의 화면 · 요청 기록 완료');
+      }
+
+      document.getElementById('step5-mock-screen').innerHTML = mockHtml;
+      setFlowStep(5);
+    }
+
+    // M11: Re-render ALL views including cards, category strips, counts, feed, hero, reconciliation, and open detail sheet
+    function simulateSyncGap() {
+      if (!data.donations.length) {
+        showToast('삭제할 참여 요청 기록이 없습니다.');
+        return;
+      }
+      const removed = data.donations.pop();
+      saveData();
+      renderAll();
+      showToast(`테스트 행 삭제(${removed.name} · ${fmt(removed.amount)}원): 상단·카드·건수·대조 영역을 모두 갱신했습니다.`);
+    }
+
+    // Test hook for automated verification (read-only helpers)
+    window.__bdayDemo = {
+      getFundingStatus,
+      compareFundingPriority,
+      fundingScoreLegacy,
+      getData: () => data,
+      fakeAccountText: FAKE_ACCOUNT_COPY_TEXT
+    };
 
     renderAll();
   </script>

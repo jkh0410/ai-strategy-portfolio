@@ -2,7 +2,7 @@
  * Euro Planner (v45.9) · Sanitized Architecture & Sync Guard Reference
  *
  * NOTICE:
- * - Extracted from the private production Euro Planner (v45.9) and Apps Script (v4)
+ * - Based on archived Euro Planner code through v45.9 and Apps Script v4
  *   for portfolio architecture verification.
  * - All real credentials, Firebase database URLs, companion names, PINs, and personal
  *   travel records have been removed and replaced with <PLACEHOLDER> values.
@@ -10,7 +10,7 @@
  *   localStorage (map tiles load from external OpenStreetMap) so external visitors
  *   cannot write to or exhaust any production database.
  *
- * Verified Production Pipeline (per Euro_Planner_v1-v45.9 audit):
+ * Data flow in the archived code (live deployment of v45.9 unverified):
  *   Excel Plan -> Google Sheets -> Apps Script (v4 verified) -> Firebase RTDB <-> Web App <-> localStorage
  *   - Apps Script (v4) installs sheet change trigger and pushes to Firebase RTDB:
  *     * Reservations & packing: preserves app-added items during merge
@@ -44,6 +44,7 @@ function onRemoteTicketsSnapshot(remoteTickets) {
   return remoteTickets || {};
 }
 
+// The caller checks write access and initial data readiness. This example isolates the ticket check.
 function saveTickets(localTickets, writeFn) {
   if (!_ticketsLoaded) {
     // Blocked before initial remote ticket receive to prevent empty overwrite (v43)

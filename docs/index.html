@@ -345,7 +345,7 @@
         <div class="card-body">
           <div class="card-tag">CASE 01 · AI 작업 절차 설계 &amp; 품질 관리</div>
           <h3 class="card-title">Englitch · 3단계 개인화 AI 영어 학습 시스템</h3>
-          <p class="card-desc">EDIT → Notion 장기 기억·3역할 분리(MCP 플래너 반영) → Vocab Studio(Netlify) 분리 배포. 완료 보고 엑셀 마지막 836행의 2,508칸 누락을 418행×2 보완했습니다.</p>
+          <p class="card-desc">EDIT → Notion 장기 기억·3역할 분리(학습 기록을 조회해 플래너에 반영) → Vocab Studio(Netlify) 분리 배포. 완료 보고 엑셀 마지막 836행의 2,508칸 누락을 418행×2 보완했습니다.</p>
           <ul class="card-bullets">
             <li>활성 1,506장(기본 1,398장 + 추가 카드 108장 · MP3 음성 216개)</li>
             <li>3초 내 뜻 연상 검수 기준 제안 · 별도 비전 AI 기본 사진 1,367장 검토(부적합 421장 중 125장 교체·296장 해제)</li>
@@ -360,16 +360,16 @@
 
       <article class="card">
         <div class="card-thumb light contain">
-          <img src="./assets/worfin_demo.png" alt="WORFIN 4단계 시연 화면" />
+          <img src="./assets/worfin_demo.png" alt="WORFIN 4단계 웹 시연 화면 (가상 계약 예시)" />
         </div>
         <div class="card-body">
           <div class="card-tag">CASE 02 · 고객 조사 &amp; 승인형 업무 자동화</div>
           <h3 class="card-title">WORFIN · IT 프리랜서 마케팅 &amp; 카드뉴스 시제품</h3>
-          <p class="card-desc">연 소득 7,500만 원+ 복식부기 의무 IT 프리랜서로 고객군을 설정하고, 경쟁사 3곳과 사업계획서 출처 14개·미주 15개 수정안을 검토했습니다.</p>
+          <p class="card-desc">당시 연 소득 7,500만 원 이상이면서 복식부기 의무가 있는 IT 프리랜서를 조사 대상으로 정하고, 경쟁사 3곳과 사업계획서 출처 14개·미주 15개 수정안을 검토했습니다.</p>
           <ul class="card-bullets">
-            <li>기본 수동 모드: 담당자 표지 승인 → AI 본문 생성(7.0/10 미만 최대 2회 재작성) → 담당자 본문 승인 → Pillow PNG 5장 출력</li>
+            <li>기본 수동 모드: 담당자 표지 승인 → AI 본문 생성(표지와의 일관성 7.0/10 미만 시 최대 2회 재작성) → 담당자 본문 승인 → Pillow PNG 5장 출력</li>
             <li>Python 모듈 5개·프롬프트 6종 · 가상 문구 1080×1080 PNG 5장 재확인</li>
-            <li>Figma 자동 배치 미검증 · 실제 SNS 운영·게시 미투입</li>
+            <li>4단계 웹 시연 화면 · 가상 계약 정보와 예시 문구 사용 · 실제 서비스 효과 미측정 (Figma 자동 배치 미검증 · 실제 SNS 미투입)</li>
           </ul>
           <div class="card-actions">
             <a class="btn" href="https://github.com/jkh0410/ai-strategy-portfolio/blob/main/projects/05-business-cases/README.md" target="_blank" rel="noopener">케이스 요약 보기</a>
@@ -380,7 +380,7 @@
       <article class="card" style="grid-column: 1 / -1;">
         <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:0;align-items:stretch;">
           <div class="card-thumb light contain" style="height:210px;">
-            <img src="./assets/festival_c3.png" alt="페스티벌 전략 비교 차트" />
+            <img src="./assets/festival-choice.svg" alt="페스티벌 전략 비교 차트" />
           </div>
           <div class="card-body">
             <div class="card-tag">CASE 03 · 가설 전환 &amp; 기회비용 기반 의사결정</div>
@@ -388,7 +388,7 @@
             <p class="card-desc">KOPIS 50위 밖 비교군 확보 한계와 음원 차트(24팀 중 5팀, 20.8%) 제약으로 공식 영상 댓글 급증 연구로 전환했습니다.</p>
             <ul class="card-bullets">
               <li>11개 축제 출연 521건·중복 제거 댓글 197,038건 → 공통 444건(관측 급증 82건, 18.5%)</li>
-              <li>6전략 중 모델 3 점수순 우선 시험 제안: 216자리 기준 급증 적중 42→41건(−1)·비반복 후보 182→200자리(+18), 협업 단독만 215자리</li>
+              <li>기존 댓글 규모순 대비 급증 적중 42→41건, 비반복 후보 182→200자리. 모델 3 점수순을 우선 시험안으로 제안. 그림은 216자리씩 선별한 5개 전략의 합계이며 협업 필터링 단독 215자리는 별도 비교.</li>
               <li>출연·미출연 일정 49쌍(맥니마 p=0.581) · 비판 표현 50건(고유 33개) 공연 어휘 언급 건수 제외 모델 3 AP +0.00013</li>
             </ul>
             <div class="card-actions">
@@ -410,7 +410,7 @@
         <div class="demo-box">
           <div>
             <h3>Euro Planner (Firebase · Apps Script 분리 샌드박스)</h3>
-            <p>날짜·시간 시뮬레이터(오류 재현 토글), 일차별 동선 지도(Leaflet), 예약·일정 배지 연동, 단일·다중 티켓 첨부, 크로스 드래그 및 휴지통.</p>
+            <p>날짜·시간 시뮬레이터(오류 재현·동적 안내문·유동 일정 자동 열기), 읽기 전용 전환 차단, 저장 한도 초과 안내, 동선 지도(Leaflet), 단일·다중 티켓 첨부 및 휴지통.</p>
           </div>
           <div class="card-actions" style="margin-top:8px;">
             <a class="btn btn-primary" href="./euro-planner/">샌드박스 열기 →</a>
@@ -420,11 +420,12 @@
         <div class="demo-box">
           <div>
             <h3>B Day Fun Thing (Supabase 분리 샌드박스 &amp; DB 집계)</h3>
-            <p>목표 2만 원에 기록 4만 원 → 달성률 200%(막대 100%), 반올림 전 4구간 정렬, 송금 전 요청 저장 분기, 2026.12.10 읽기 전용 DB 21,230원 차액 대조.</p>
+            <p>운영본에서는 토스·카카오페이 연결 전에 요청 저장을 시도했습니다. 2026.12.10 집계에서 표시액이 요청액보다 21,230원 많았습니다. 입금액과 원인은 미확인입니다. 공개 데모는 5단계 모의 참여와 고액 품목 정렬을 예시 데이터로 보여 줍니다.</p>
           </div>
           <div class="card-actions" style="margin-top:8px;">
             <a class="btn btn-primary" href="./bday-funding/">샌드박스 열기 →</a>
-            <a class="btn" href="https://github.com/jkh0410/ai-strategy-portfolio/blob/main/projects/04-bday-funding/schema_and_logic.md" target="_blank" rel="noopener">Supabase 스키마·SQL</a>
+            <a class="btn" href="https://github.com/jkh0410/ai-strategy-portfolio/blob/main/projects/04-bday-funding/schema_and_logic.md" target="_blank" rel="noopener">스키마·송금 흐름</a>
+              <a class="btn" href="https://github.com/jkh0410/ai-strategy-portfolio/blob/main/projects/04-bday-funding/audit_queries.sql" target="_blank" rel="noopener">읽기 전용 집계 SQL</a>
           </div>
         </div>
       </div>

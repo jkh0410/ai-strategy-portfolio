@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 288" width="650" height="288" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" role="img" aria-label="216자리 기준 급증 적중 건수와 비반복 후보 자리 수"><rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="22" fill="#213B39" font-size="16" font-weight="700" text-anchor="start">급증 적중 건수</text>
+<text x="636" y="22" fill="#536A66" font-size="14" font-weight="500" text-anchor="end">전략별 216자리 · 11개 축제 합계</text>
+<path d="M57 226 H614" fill="none" stroke="#dce7e2" stroke-width="1"/>
+<text x="41" y="231" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="end">38</text>
+<path d="M57 185 H614" fill="none" stroke="#dce7e2" stroke-width="1"/>
+<text x="41" y="190" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="end">39</text>
+<path d="M57 144 H614" fill="none" stroke="#dce7e2" stroke-width="1"/>
+<text x="41" y="149" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="end">40</text>
+<path d="M57 103 H614" fill="none" stroke="#dce7e2" stroke-width="1"/>
+<text x="41" y="108" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="end">41</text>
+<path d="M57 62 H614" fill="none" stroke="#dce7e2" stroke-width="1"/>
+<text x="41" y="67" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="end">42</text>
+<path d="M57 45 V231" fill="none" stroke="#E0E9E4" stroke-dasharray="3 4"/>
+<text x="57" y="250" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="middle">180</text>
+<path d="M187 45 V231" fill="none" stroke="#E0E9E4" stroke-dasharray="3 4"/>
+<text x="187" y="250" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="middle">185</text>
+<path d="M317 45 V231" fill="none" stroke="#E0E9E4" stroke-dasharray="3 4"/>
+<text x="317" y="250" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="middle">190</text>
+<path d="M447 45 V231" fill="none" stroke="#E0E9E4" stroke-dasharray="3 4"/>
+<text x="447" y="250" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="middle">195</text>
+<path d="M577 45 V231" fill="none" stroke="#E0E9E4" stroke-dasharray="3 4"/>
+<text x="577" y="250" fill="#5c6e72" font-size="14" font-weight="600" text-anchor="middle">200</text>
+<text x="338" y="279" fill="#213B39" font-size="16" font-weight="700" text-anchor="middle">비반복 후보 자리 수</text>
+<circle cx="109" cy="62" r="13" fill="#244975" opacity=".13"/>
+<circle cx="109" cy="62" r="8" fill="#244975" stroke="white" stroke-width="2"/>
+<text x="123" y="52" fill="#244975" font-size="16" font-weight="700" text-anchor="start">기존 댓글 규모순</text>
+<text x="123" y="84" fill="#244975" font-size="15" font-weight="700" text-anchor="start">42건 · 182자리</text>
+<circle cx="577" cy="103" r="13" fill="#08754E" opacity=".13"/>
+<circle cx="577" cy="103" r="8" fill="#08754E" stroke="white" stroke-width="2"/>
+<text x="577" y="80" fill="#08754E" font-size="16" font-weight="700" text-anchor="middle">모델 3 점수순</text>
+<text x="577" y="131" fill="#08754E" font-size="15" font-weight="700" text-anchor="middle">41건 · 200자리</text>
+<circle cx="499" cy="144" r="6" fill="#586975" stroke="white" stroke-width="2"/>
+<text x="486" y="168" fill="#586975" font-size="14.5" font-weight="700" text-anchor="end">점수 × 적합도</text>
+<circle cx="395" cy="103" r="6" fill="#586975" stroke="white" stroke-width="2"/>
+<text x="381" y="92" fill="#586975" font-size="14.5" font-weight="700" text-anchor="end">혼합 적합도</text>
+<circle cx="291" cy="226" r="6" fill="#586975" stroke="white" stroke-width="2"/>
+<text x="277" y="215" fill="#586975" font-size="14.5" font-weight="700" text-anchor="end">콘텐츠 적합도</text>
+</svg>

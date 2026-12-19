@@ -397,6 +397,24 @@
       border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35);
     }
 
+    .demo-status-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      margin-bottom: 10px; line-height: 1.45; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #1e293b;
+    }
+    .demo-status-bar.show { display: flex; }
+    .demo-status-bar.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .demo-status-bar.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .demo-status-bar.error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .demo-status-close {
+      background: transparent; border: none; font-size: 14px; font-weight: 800;
+      color: inherit; cursor: pointer; padding: 0 4px; flex-shrink: 0;
+    }
+    .upload-guide-note {
+      font-size: 10.5px; color: var(--text-muted); margin-top: 4px; width: 100%;
+    }
+
     .bottom-tab-bar { display: none; }
     @media (max-width: 820px) {
       .bottom-tab-bar {
@@ -432,9 +450,9 @@
         </div>
       </div>
       <div class="nav-right">
-        <button class="user-badge" id="role-btn" onclick="toggleWriteRole()" title="권한 모드 전환">
+        <button class="user-badge" id="role-btn" onclick="toggleWriteRole()" title="체험용 권한 전환 (실제 서버 인증·접근 통제 아님)">
           <span class="user-badge-dot" id="role-dot" style="background:#22c55e"></span>
-          <span id="role-label">편집 가능 (데모)</span>
+          <span id="role-label">편집 가능 (데모 체험)</span>
         </button>
         <button class="btn-reset-top" onclick="resetDemo()">예시 초기화</button>
       </div>
@@ -460,6 +478,10 @@
       </aside>
 
       <main class="main">
+        <div class="demo-status-bar" id="demo-status-bar" role="status" aria-live="polite">
+          <span id="demo-status-text"></span>
+          <button class="demo-status-close" onclick="clearNotice()" title="닫기">✕</button>
+        </div>
         <div class="progress-sticky">
           <div class="progress-card">
             <div class="progress-accent"></div>
@@ -467,7 +489,7 @@
               <div>
                 <div class="progress-title" id="prog-title">예약 관리 진행률</div>
                 <div class="progress-date-row">
-                  <select class="sim-select" id="sim-date" onchange="simDate=this.value;render();" title="시뮬레이션 날짜 선택">
+                  <select class="sim-select" id="sim-date" onchange="onSimDateChange(this.value)" title="시뮬레이션 날짜 선택">
                     <option value="2026-07-01">📅 기준일 07-01 (런던 Day 1)</option>
                     <option value="2026-07-02">📅 기준일 07-02 (런던 Day 2)</option>
                     <option value="2026-07-03">📅 기준일 07-03 (파리 Day 1)</option>
@@ -708,8 +730,50 @@
         return structuredClone(INITIAL_STATE);
       }
     }
+    function showNotice(kind, message) {
+      const bar = document.getElementById('demo-status-bar');
+      const txt = document.getElementById('demo-status-text');
+      if (!bar || !txt) return;
+      bar.className = `demo-status-bar show ${kind || 'info'}`;
+      txt.textContent = message;
+    }
+    function clearNotice() {
+      const bar = document.getElementById('demo-status-bar');
+      if (bar) bar.className = 'demo-status-bar';
+    }
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return { ok: true };
+      } catch (err) {
+        const isQuota = err && (
+          err.name === 'QuotaExceededError' ||
+          err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+          err.code === 22 ||
+          err.code === 1014
+        );
+        return {
+          ok: false,
+          reason: isQuota ? 'quota' : 'storage',
+          message: isQuota
+            ? '브라우저 저장 공간(localStorage) 한도를 초과해 저장하지 못했습니다. 기존 체크 기록과 첨부 티켓은 유지됩니다. 큰 파일 대신 작은 예시 파일을 사용해 주세요.'
+            : '브라우저 저장 오류로 변경 내용을 저장하지 못했습니다. 기존 체크 기록과 첨부 티켓은 유지됩니다.'
+        };
+      }
+    }
+    function commitStateMutation(mutator, okNotice) {
+      const backup = structuredClone(state);
+      mutator();
+      const res = saveState();
+      if (!res.ok) {
+        state = backup;
+        showNotice('error', res.message);
+        render();
+        return false;
+      }
+      if (okNotice) showNotice('info', okNotice);
+      render();
+      return true;
     }
     function loadHist() {
       try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
@@ -718,6 +782,7 @@
       try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 10))); } catch {}
     }
     function resetDemo() {
+      const backup = structuredClone(state);
       state = structuredClone(INITIAL_STATE);
       simDate = '2026-07-01';
       simTime = '09:30';
@@ -725,10 +790,35 @@
       document.getElementById('sim-date').value = simDate;
       document.getElementById('sim-time').value = simTime;
       editMode = false;
+      document.body.classList.remove('edit-mode');
+      document.getElementById('fab-edit').classList.remove('active');
+      document.getElementById('edit-bar').classList.remove('visible');
       selectedIds.clear();
       editingItemId = null;
       addingToKey = null;
-      saveState();
+      editingMemoCity = null;
+      dragSrc = null;
+      openCities = { london: true, paris: true, zurich: true };
+      openDays = { 'london::1': true, 'london::2': false, 'paris::1': true, 'zurich::1': true };
+      const res = saveState();
+      if (!res.ok) {
+        state = backup;
+        showNotice('error', '초기화 중 저장 실패: ' + res.message);
+      } else {
+        showNotice('info', '예시 데이터로 초기화했습니다. (저장 실패가 아닙니다)');
+      }
+      render();
+    }
+
+    function onSimDateChange(newDate) {
+      simDate = newDate;
+      // M05: 고정 일차가 없는 유동 일정 날에는 체류 기간에 맞는 도시를 날짜 변경 시점에 자동으로 연다.
+      const flexCity = state.itineraryCities.find(
+        c => simDate >= c.startDate && simDate <= c.endDate && !c.days.some(d => d.date === simDate)
+      );
+      if (flexCity) {
+        openCities[flexCity.id] = true;
+      }
       render();
     }
 
@@ -738,18 +828,35 @@
     }
 
     function toggleWriteRole() {
-      state.canWrite = !state.canWrite;
-      if (!state.canWrite && editMode) toggleEditMode(false);
+      const nextCanWrite = !state.canWrite;
+      state.canWrite = nextCanWrite;
+      if (!nextCanWrite) {
+        editingItemId = null;
+        addingToKey = null;
+        editingMemoCity = null;
+        dragSrc = null;
+        selectedIds.clear();
+        if (editMode) {
+          editMode = false;
+          document.body.classList.remove('edit-mode');
+          document.getElementById('fab-edit').classList.remove('active');
+          document.getElementById('edit-bar').classList.remove('visible');
+          updateEditBar();
+        }
+        showNotice('warn', '읽기 전용(체험 미리보기)으로 전환했습니다. 진행 중인 편집·추가·메모·드래그 상태를 닫았으며 변경이 차단됩니다. (실제 서버 인증·접근 통제 아님)');
+      } else {
+        showNotice('info', '편집 가능(데모 체험) 모드로 전환했습니다.');
+      }
       saveState();
       render();
     }
     function renderRoleBadge() {
       document.getElementById('role-dot').style.background = state.canWrite ? '#22c55e' : '#94a3b8';
-      document.getElementById('role-label').textContent = state.canWrite ? '편집 가능 (데모)' : '읽기 전용 (미리보기)';
+      document.getElementById('role-label').textContent = state.canWrite ? '편집 가능 (데모 체험)' : '읽기 전용 (체험 미리보기)';
     }
     function guardWrite() {
       if (state.canWrite) return true;
-      alert('읽기 전용 모드입니다. 우측 상단 배지를 눌러 편집 가능 모드로 전환하세요.');
+      showNotice('warn', '읽기 전용(체험 미리보기) 모드에서는 변경·저장·삭제·첨부할 수 없습니다. 우측 상단 배지를 눌러 편집 가능 모드로 전환하세요.');
       return false;
     }
 
@@ -813,54 +920,67 @@
 
     function toggleCheck(id) {
       if (!guardWrite()) return;
-      state.checks[id] = !state.checks[id];
-      saveState();
-      render();
+      commitStateMutation(() => { state.checks[id] = !state.checks[id]; });
     }
     function togglePartial(id) {
       if (!guardWrite()) return;
-      state.partial[id] = !state.partial[id];
-      saveState();
-      render();
+      commitStateMutation(() => { state.partial[id] = !state.partial[id]; });
     }
 
-    function handleUpload(input, taskId) {
-      if (!guardWrite()) return;
-      const files = Array.from(input.files);
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = e => resolve(e.target.result);
+        r.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+        r.readAsDataURL(file);
+      });
+    }
+    async function handleUpload(input, taskId) {
+      if (!guardWrite()) { input.value = ''; return; }
+      const files = Array.from(input.files || []);
+      input.value = '';
       if (!files.length) return;
       const maxMB = 5;
       const oversized = files.filter(f => f.size > maxMB * 1024 * 1024);
       if (oversized.length) {
-        alert(`5MB 이하 파일만 첨부 가능합니다: ${oversized.map(f => f.name).join(', ')}`);
+        showNotice('error', `5MB 이하 예시 파일만 첨부할 수 있습니다: ${oversized.map(f => f.name).join(', ')}`);
         return;
       }
-      files.forEach(f => {
-        const r = new FileReader();
-        r.onload = (e) => {
-          const arr = _getTicketArr(taskId);
-          arr.push({ name: f.name, data: e.target.result, type: f.type });
-          state.tickets[taskId] = arr;
-          saveState();
-          render();
-        };
-        r.readAsDataURL(f);
-      });
+      let added = 0;
+      for (const f of files) {
+        try {
+          const dataUrl = await readFileAsDataUrl(f);
+          const ok = commitStateMutation(() => {
+            const arr = _getTicketArr(taskId).slice();
+            arr.push({ name: f.name, data: dataUrl, type: f.type });
+            state.tickets[taskId] = arr;
+          });
+          if (!ok) return; // 저장 한도 초과 시 기존 저장 상태 유지 후 즉시 중단
+          added += 1;
+        } catch {
+          showNotice('error', `파일(${f.name}) 읽기 실패로 첨부를 중단했습니다.`);
+          return;
+        }
+      }
+      if (added > 0) {
+        showNotice('info', `예시 파일 ${added}개 첨부를 브라우저 저장소에 저장했습니다.`);
+      }
     }
     function addSampleTicket(taskId) {
       if (!guardWrite()) return;
-      const arr = _getTicketArr(taskId);
-      arr.push({ name: `sample_ticket_${arr.length + 1}.pdf`, type: 'sample', label: 'SAMPLE PASS · Demo Attachment' });
-      state.tickets[taskId] = arr;
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const arr = _getTicketArr(taskId).slice();
+        arr.push({ name: `sample_ticket_${arr.length + 1}.pdf`, type: 'sample', label: 'SAMPLE PASS · Demo Attachment' });
+        state.tickets[taskId] = arr;
+      }, '샘플 티켓을 추가해 저장했습니다.');
     }
     function delTicket(taskId, idx) {
       if (!guardWrite()) return;
-      const arr = _getTicketArr(taskId);
-      arr.splice(idx, 1);
-      state.tickets[taskId] = arr;
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const arr = _getTicketArr(taskId).slice();
+        arr.splice(idx, 1);
+        state.tickets[taskId] = arr;
+      });
     }
     function viewTicket(taskId, idx) {
       const arr = _getTicketArr(taskId);
@@ -963,30 +1083,38 @@
       render();
     }
     function saveEdit(id) {
+      if (!guardWrite()) return;
       const loc = findItemLocation(id);
       if (!loc) return;
-      const item = loc.list[loc.idx];
-      const title = document.getElementById(`ed-title-${id}`).value.trim();
+      const titleEl = document.getElementById(`ed-title-${id}`);
+      if (!titleEl) return;
+      const title = titleEl.value.trim();
       if (!title) return;
-      item.title = title;
-      item.desc = document.getElementById(`ed-desc-${id}`).value.trim();
-      item.tips = document.getElementById(`ed-tips-${id}`).value.trim();
+      const desc = document.getElementById(`ed-desc-${id}`).value.trim();
+      const tips = document.getElementById(`ed-tips-${id}`).value.trim();
       const timeEl = document.getElementById(`ed-time-${id}`);
-      if (timeEl) item._time = timeEl.value.trim();
+      const newTime = timeEl ? timeEl.value.trim() : undefined;
       editingItemId = null;
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const item = findItemLocation(id).list[findItemLocation(id).idx];
+        item.title = title;
+        item.desc = desc;
+        item.tips = tips;
+        if (newTime !== undefined) item._time = newTime;
+      }, '항목 수정 내용을 저장했습니다.');
     }
     function softDeleteItem(id) {
       if (!guardWrite()) return;
       const loc = findItemLocation(id);
       if (!loc) return;
-      const [removed] = loc.list.splice(loc.idx, 1);
-      state.trash.unshift({ item: removed, tab: loc.tab, key: loc.key, meta: loc.meta, deletedAt: new Date().toLocaleTimeString('ko-KR') });
       editingItemId = null;
       selectedIds.delete(id);
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const cur = findItemLocation(id);
+        if (!cur) return;
+        const [removed] = cur.list.splice(cur.idx, 1);
+        state.trash.unshift({ item: removed, tab: cur.tab, key: cur.key, meta: cur.meta, deletedAt: new Date().toLocaleTimeString('ko-KR') });
+      }, '항목을 휴지통으로 이동했습니다.');
     }
 
     function startAdd(key) {
@@ -996,29 +1124,33 @@
       render();
     }
     function confirmAdd(tab, containerKey) {
-      const title = document.getElementById(`add-title-${containerKey}`).value.trim();
+      if (!guardWrite()) return;
+      const titleEl = document.getElementById(`add-title-${containerKey}`);
+      if (!titleEl) return;
+      const title = titleEl.value.trim();
       if (!title) return;
       const desc = document.getElementById(`add-desc-${containerKey}`).value.trim();
       const tips = document.getElementById(`add-tips-${containerKey}`).value.trim();
-      const newItem = { id: 'item_' + Date.now(), title, desc, tips };
-      if (tab === 'reservations') newItem.itemType = '기타';
-      if (tab === 'itinerary') {
-        const [cid, dk] = containerKey.split('::');
-        const city = state.itineraryCities.find(c => c.id === cid);
-        const day = city?.days.find(d => d.dk === dk);
-        if (day) {
-          newItem._date = day.date;
-          newItem._time = document.getElementById(`add-time-${containerKey}`)?.value.trim() || '';
-          newItem.transport = '🚶 도보';
-          day.items.push(newItem);
-        }
-      } else {
-        const sec = state[tab].find(s => s.key === containerKey);
-        if (sec) sec.items.push(newItem);
-      }
+      const timeVal = document.getElementById(`add-time-${containerKey}`)?.value.trim() || '';
       addingToKey = null;
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const newItem = { id: 'item_' + Date.now(), title, desc, tips };
+        if (tab === 'reservations') newItem.itemType = '기타';
+        if (tab === 'itinerary') {
+          const [cid, dk] = containerKey.split('::');
+          const city = state.itineraryCities.find(c => c.id === cid);
+          const day = city?.days.find(d => d.dk === dk);
+          if (day) {
+            newItem._date = day.date;
+            newItem._time = timeVal;
+            newItem.transport = '🚶 도보';
+            day.items.push(newItem);
+          }
+        } else {
+          const sec = state[tab].find(s => s.key === containerKey);
+          if (sec) sec.items.push(newItem);
+        }
+      }, '새 항목을 추가해 저장했습니다.');
     }
 
     function toggleEditMode(force) {
@@ -1062,39 +1194,49 @@
       return null;
     }
     function handleDrop(targetId, targetKey) {
+      if (!guardWrite()) return;
       if (!editMode || !dragSrc || dragSrc.id === targetId) return;
-      const locA = findItemLocation(dragSrc.id);
-      const tgt = findTargetList(targetKey);
-      if (!locA || !tgt) return;
-      const [moved] = locA.list.splice(locA.idx, 1);
-      if (tgt.dayDate) moved._date = tgt.dayDate;
-      if (targetId) {
-        const newIdx = tgt.list.findIndex(x => x.id === targetId);
-        tgt.list.splice(newIdx === -1 ? tgt.list.length : newIdx, 0, moved);
-      } else {
-        tgt.list.push(moved);
-      }
+      const srcId = dragSrc.id;
       dragSrc = null;
-      saveState();
-      render();
+      commitStateMutation(() => {
+        const locA = findItemLocation(srcId);
+        const tgt = findTargetList(targetKey);
+        if (!locA || !tgt) return;
+        const [moved] = locA.list.splice(locA.idx, 1);
+        if (tgt.dayDate) moved._date = tgt.dayDate;
+        if (targetId) {
+          const newIdx = tgt.list.findIndex(x => x.id === targetId);
+          tgt.list.splice(newIdx === -1 ? tgt.list.length : newIdx, 0, moved);
+        } else {
+          tgt.list.push(moved);
+        }
+      }, '항목 위치를 이동해 저장했습니다.');
     }
 
     function openTrash() { renderTrash(); document.getElementById('trash-overlay').classList.add('open'); document.getElementById('trash-drawer').classList.add('open'); }
     function closeTrash() { document.getElementById('trash-overlay').classList.remove('open'); document.getElementById('trash-drawer').classList.remove('open'); }
     function restoreTrash(idx) {
       if (!guardWrite()) return;
-      const entry = state.trash.splice(idx, 1)[0];
-      if (!entry) return;
-      const tgt = entry.key ? findTargetList(entry.key) : null;
-      if (tgt) tgt.list.push(entry.item);
-      else if (entry.tab === 'itinerary') state.itineraryCities[0].days[0].items.push(entry.item);
-      else state[entry.tab][0].items.push(entry.item);
-      saveState();
+      commitStateMutation(() => {
+        const entry = state.trash.splice(idx, 1)[0];
+        if (!entry) return;
+        const tgt = entry.key ? findTargetList(entry.key) : null;
+        if (tgt) tgt.list.push(entry.item);
+        else if (entry.tab === 'itinerary') state.itineraryCities[0].days[0].items.push(entry.item);
+        else state[entry.tab][0].items.push(entry.item);
+      }, '휴지통 항목을 복원했습니다.');
       renderTrash();
-      render();
     }
-    function permDeleteTrash(idx) { if (!guardWrite()) return; state.trash.splice(idx, 1); saveState(); renderTrash(); updateProgress(); }
-    function emptyTrash() { if (!guardWrite()) return; state.trash = []; saveState(); renderTrash(); updateProgress(); }
+    function permDeleteTrash(idx) {
+      if (!guardWrite()) return;
+      commitStateMutation(() => { state.trash.splice(idx, 1); });
+      renderTrash();
+    }
+    function emptyTrash() {
+      if (!guardWrite()) return;
+      commitStateMutation(() => { state.trash = []; }, '휴지통을 비웠습니다.');
+      renderTrash();
+    }
     function renderTrash() {
       document.getElementById('trash-hdr-cnt').textContent = `(${state.trash.length}개)`;
       const body = document.getElementById('trash-body');
@@ -1176,7 +1318,14 @@
     function toggleDay(dayKey) { openDays[dayKey] = !openDays[dayKey]; render(); }
     function toggleMemo(cid) { openMemos[cid] = !openMemos[cid]; render(); }
     function startMemoEdit(cid, e) { e.stopPropagation(); if (!guardWrite()) return; openMemos[cid] = true; editingMemoCity = cid; render(); }
-    function saveMemo(cid) { state.cityMemos[cid] = document.getElementById(`memo-ta-${cid}`).value; editingMemoCity = null; saveState(); render(); }
+    function saveMemo(cid) {
+      if (!guardWrite()) return;
+      const ta = document.getElementById(`memo-ta-${cid}`);
+      if (!ta) return;
+      const val = ta.value;
+      editingMemoCity = null;
+      commitStateMutation(() => { state.cityMemos[cid] = val; }, '도시 메모를 저장했습니다.');
+    }
 
     function getLinkedResBadge(resId) {
       if (!resId) return '';
@@ -1248,6 +1397,7 @@
           ${partialBtn}
           ${mapBtn}
           ${ticketHtml}
+          <div class="upload-guide-note">예시 파일 전용 (5MB 이하) · 실제 여권·예약 파일 업로드 비권장</div>
         </div>`;
 
       return `
@@ -1314,10 +1464,15 @@
         }).join('');
 
         const flexCity = state.itineraryCities.find(c => simDate >= c.startDate && simDate <= c.endDate && !c.days.some(d => d.date === simDate));
+        const shortDate = simDate.slice(5);
+        const falseHits = state.itineraryCities.flatMap(c => c.days.filter(d => d.dk === '1' && d.date !== simDate).map(d => c.title.split(' (')[0]));
+        const trueHit = state.itineraryCities.flatMap(c => c.days.filter(d => d.date === simDate).map(d => `${c.title.split(' (')[0]} ${d.label}`));
         const bannerText = buggyDateMode
-          ? `⚠️ 구버전 일차(dk===1) 오인 재현: 07-01 기준인데도 런던·파리·취리히의 '1일차'가 모두 오늘로 오표시됩니다!`
+          ? (falseHits.length
+              ? `⚠️ 구버전 일차(dk===1) 오인 재현: ${shortDate} 기준${trueHit.length ? `(${trueHit[0]})` : '(유동 일정)'}인데도 ${falseHits.join('·')}의 1일차가 오늘로 잘못 강조됩니다!`
+              : `⚠️ 구버전 일차(dk===1) 오인 재현: ${shortDate} 기준 잘못 강조되는 1일차 없음`)
           : (flexCity
-              ? `✨ v45.9 유동 일정 처리: ${simDate}은 고정 일차가 없지만 ${flexCity.title.split(' (')[0]} 기간 범위 안이므로 도시부터 자동으로 엽니다.`
+              ? `✨ v45.9 유동 일정 처리: ${simDate}은 고정 일차가 없지만 ${flexCity.title.split(' (')[0]} 기간 범위 안이므로 날짜 변경 시 해당 도시를 자동으로 엽니다.`
               : `✨ v45.9 실제 날짜 비교: ${simDate} · ${simTime} 기준 해당 날짜와 90분 진행 구간만 정확히 강조합니다.`);
 
         area.innerHTML = `
