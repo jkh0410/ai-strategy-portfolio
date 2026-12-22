@@ -1,4 +1,4 @@
-# 01. Englitch · 개인화 AI 영어 학습 시스템 (3단계 구축 · 전수 검수)
+# Englitch · 개인화 AI 영어 학습 시스템 (3단계 구축 · 전수 검수)
 
 - **라이브 서비스:** [https://englitch.netlify.app/](https://englitch.netlify.app/) *(활성 어휘 카드 1,506장 · EDIT 및 Englitch Planner는 개인 학습 기록 보호를 위해 비공개)*
 - **요약:** 교재·기출·단어장에 흩어진 학습 기록을 3단계(EDIT → Notion 장기 기억·3역할·웹 플래너 → Vocab Studio)로 고도화하고, AI가 완료를 보고한 엑셀의 누락 2,508칸과 비전 AI 사진 검수 부적합 421장을 원본 기준에 맞춰 처리했습니다.

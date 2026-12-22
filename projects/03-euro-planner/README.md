@@ -1,4 +1,4 @@
-# 04. Euro Planner · 40일 유럽 자유여행 일정·예약·준비 통합 웹앱
+# Euro Planner · 40일 유럽 자유여행 일정·예약·준비 통합 웹앱
 
 - **인터랙티브 공개 샌드박스:** [https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/](https://jkh0410.github.io/ai-strategy-portfolio/euro-planner/)
 - **마스킹된 Firebase·Apps Script 구조 코드:** [firebase_sync_guard.js](./architecture_snippets/firebase_sync_guard.js) · [.env.example](./architecture_snippets/.env.example)

@@ -1,4 +1,4 @@
-# 05. B Day Fun Thing · 생일 선물 공동 펀딩 웹앱과 운영 DB 이중 집계 대조
+# B Day Fun Thing · 생일 선물 공동 펀딩 웹앱과 운영 DB 이중 집계 대조
 
 - **인터랙티브 공개 샌드박스:** [https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/](https://jkh0410.github.io/ai-strategy-portfolio/bday-funding/)
 - **마스킹된 스키마·예외·연동 로직:** [schema_and_logic.md](./schema_and_logic.md)
