@@ -621,7 +621,7 @@
 
     <section class="hero">
       <span class="hero-tag">INTERACTIVE SERVICE PROPOSAL · 5-STEP FLOW</span>
-      <h1>“내가 고쳐 단 리본을 좋아하는 캐릭터가 알아본다면,<br />첫 코디가 더 즐거워질까요?”</h1>
+      <h1>“좋아하는 캐릭터가 내가 더한 리본을 알아본다면,<br />첫 코디가 더 즐거워질까요?”</h1>
       <p>직접 겪은 불편에서 출발해 이용 흐름을 설계하고, AI 도구로 바로 써 볼 수 있는 웹앱과 오류 제어 규칙까지 구현해 온 기획자의 서비스 실험 시안입니다. 아래에서 분위기 선택부터 직접 수정, A안(고정 템플릿) vs B안(취향·수정 반영 생성 대사) 비교, 미보유 아이템 차단 테스트까지 차례로 눌러 보실 수 있습니다.</p>
     </section>
 
@@ -742,7 +742,7 @@
               <button type="button" class="chip hat-off" id="excludeHatBtn">✓ 모자 제외 (exclude=모자)</button>
             </div>
             <div class="parsed-bar" id="parsedBar">
-              추출 조건: <code>mood=포근</code> · <code>exclude=모자</code> → 보유 옷장 1차 코드 필터 통과: <strong>4종</strong> (모자 제외됨)
+              추출 조건: <code>mood=포근</code> · <code>exclude=모자</code> → 보유 옷장 1차 코드 필터 통과: <strong>5종</strong> (모자 제외됨 · 이 중 3종 기본 착용)
             </div>
           </div>
 
@@ -847,8 +847,8 @@
               </tr>
               <tr>
                 <td><strong>변경 후 반응</strong></td>
-                <td>“미니 리본 헤어핀을 추가했네. 잘 어울려!”</td>
-                <td>“모자는 빼고 싶다고 했지? 대신 작은 리본으로 포근한 느낌을 살렸네!”</td>
+                <td>“미니 리본 헤어핀을 더했네! 잘 어울려. 이 차림으로 첫 인사를 해 볼까?”</td>
+                <td>“모자는 빼고 싶다고 했지? 대신 작은 리본으로 포근한 느낌을 살렸네! 이 차림으로 첫 인사를 해 볼까?”</td>
               </tr>
               <tr>
                 <td><strong>채택 기준</strong></td>
@@ -877,6 +877,7 @@
           </table>
         </div>
       </div>
+      <div class="notice" style="margin:14px 0 0;"><strong>채용용 시연과 실제 사용자 실험 구분:</strong> 위 시뮬레이터에는 체험 순서를 안내했습니다. 실제 사용자 실험에서는 특정 아이템 선택 안내를 제거하고, 자발적 편집 여부와 캐릭터 반응 이후의 추가 수정·재대화 의향을 구분해 측정합니다.</div>
     </section>
 
     <!-- Bottom Bridge to 5 Projects -->
@@ -886,7 +887,7 @@
           <div class="sec-tag">PREVIOUS PROJECTS · EVIDENCE</div>
           <h2 class="sec-title">직접 만들고 검증한 프로젝트 5종</h2>
         </div>
-        <div class="sec-sub">전체 코드·SQL·운영 기록은 공용 포트폴리오 허브에 공개</div>
+        <div class="sec-sub">프로젝트별 공개 코드와 집계 SQL, 운영 사례 요약은 전체 포트폴리오 허브에서 확인</div>
       </div>
       <div class="hub-grid">
         <div class="hub-card">
@@ -937,12 +938,12 @@
 
   <script>
     const WARDROBE = [
-      { id: 'W01', name: '포근 니트 가디건', slot: '상의', mood: '포근', owned: true, isHat: false, svg: 'svgCardigan' },
-      { id: 'W02', name: '체크 머플러', slot: '소품', mood: '포근', owned: true, isHat: false, svg: 'svgMuffler' },
-      { id: 'W03', name: '소프트 로퍼', slot: '신발', mood: '공통', owned: true, isHat: false, svg: 'svgLoafers' },
-      { id: 'W04', name: '미니 리본 헤어핀', slot: '헤어', mood: '공통', owned: true, isHat: false, svg: 'svgRibbon', accent: true },
-      { id: 'W05', name: '스트라이프 셔츠', slot: '상의', mood: '산뜻', owned: true, isHat: false, svg: 'svgShirt' },
-      { id: 'W06', name: '코튼 베레모', slot: '모자', mood: '포근', owned: true, isHat: true, svg: 'svgHat' }
+      { id: 'W01', name: '포근 니트 가디건', obj: '을', slot: '상의', mood: '포근', owned: true, isHat: false, svg: 'svgCardigan' },
+      { id: 'W02', name: '체크 머플러', obj: '를', slot: '소품', mood: '포근', owned: true, isHat: false, svg: 'svgMuffler' },
+      { id: 'W03', name: '소프트 로퍼', obj: '를', slot: '신발', mood: '공통', owned: true, isHat: false, svg: 'svgLoafers' },
+      { id: 'W04', name: '미니 리본 헤어핀', obj: '을', slot: '헤어', mood: '공통', owned: true, isHat: false, svg: 'svgRibbon', accent: true },
+      { id: 'W05', name: '스트라이프 셔츠', obj: '를', slot: '상의', mood: '산뜻', owned: true, isHat: false, svg: 'svgShirt' },
+      { id: 'W06', name: '코튼 베레모', obj: '를', slot: '모자', mood: '포근', owned: true, isHat: true, svg: 'svgHat' }
     ];
 
     const state = {
@@ -975,18 +976,22 @@
       const names = wornItems.map((i) => i.name).join(' · ') || '기본 차림';
       if (state.abMode === 'A') {
         if (state.lastAdded) {
-          return `“${state.lastAdded.name}을(를) 추가했네. 잘 어울려!”`;
+          return `“${state.lastAdded.name}${state.lastAdded.obj} 더했네! 잘 어울려. 이 차림으로 첫 인사를 해 볼까?”`;
         }
         return `“${names} 조합으로 첫 코디가 준비됐어. 직접 바꿔 볼 수도 있어!”`;
       }
       // B mode: reflects initial mood/exclusion + user custom edit
       if (state.lastAdded && state.lastAdded.id === 'W04') {
-        const hatPrefix = state.excludeHat ? '모자는 빼고 싶다고 했지? ' : '';
-        return `“${hatPrefix}대신 작은 리본으로 ${state.mood}한 느낌을 살렸네! 이 차림으로 첫 인사를 해 볼까?”`;
+        if (state.excludeHat) {
+          return `“모자는 빼고 싶다고 했지? 대신 작은 리본으로 ${state.mood}한 느낌을 살렸네! 이 차림으로 첫 인사를 해 볼까?”`;
+        }
+        return `“작은 리본이 ${state.mood}한 포인트가 됐네! 이 차림으로 첫 인사를 해 볼까?”`;
       }
       if (state.lastAdded) {
-        const hatPrefix = state.excludeHat ? '모자 없이 ' : '';
-        return `“${hatPrefix}네가 직접 고른 ${state.lastAdded.name} 덕분에 ${state.mood}한 분위기가 더 살아났어! 이 차림으로 첫 인사를 해 볼까?”`;
+        if (state.excludeHat) {
+          return `“모자는 빼고 싶다고 했지? 네가 직접 고른 ${state.lastAdded.name} 덕분에 ${state.mood}한 분위기가 더 살아났어! 이 차림으로 첫 인사를 해 볼까?”`;
+        }
+        return `“네가 직접 고른 ${state.lastAdded.name} 덕분에 ${state.mood}한 분위기가 더 살아났어! 이 차림으로 첫 인사를 해 볼까?”`;
       }
       const exclTxt = state.excludeHat ? '모자는 빼고 ' : '';
       return `“${exclTxt}${state.mood}한 분위기로 ${names} 조합을 골라 봤어. 보유 옷장에서 하나 더 추가해 볼래?”`;
