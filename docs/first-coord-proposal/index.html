@@ -900,7 +900,7 @@
         <div class="hub-card">
           <div>
             <b>02. WORFIN</b>
-            <p>프리랜서 4단계 웹 시연, 담당자 2단계 승인형 카드뉴스 시제품</p>
+            <p>프리랜서 4개 메뉴 웹 시연, 담당자가 표지·본문을 각각 승인하는 카드뉴스 시제품</p>
           </div>
           <a href="https://github.com/jkh0410/ai-strategy-portfolio/blob/main/projects/05-business-cases/cardnews-workflow.md">시험 기록 보기 ↗</a>
         </div>
@@ -1011,7 +1011,7 @@
       const filtered = getFilteredWardrobe();
       const exclLabel = state.excludeHat ? 'exclude=모자' : 'exclude=없음';
       const exclNote = state.excludeHat ? ' (모자 제외됨)' : ' (모자 포함)';
-      $('parsedBar').innerHTML = `추출 조건: <code>mood=${state.mood}</code> · <code>${exclLabel}</code> → 보유 옷장 1차 코드 필터 통과: <strong>${filtered.length}종</strong>${exclNote}`;
+      $('parsedBar').innerHTML = `추출 조건: <code>mood=${state.mood}</code> · <code>${exclLabel}</code> → 보유 옷장 1차 코드 필터 통과: <strong>${filtered.length}종</strong>${exclNote} · 현재 착용 ${state.worn.size}종`;
 
       // Toggle SVGs
       WARDROBE.forEach((item) => {
